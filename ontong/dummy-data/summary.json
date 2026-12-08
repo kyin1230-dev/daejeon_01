@@ -1,0 +1,144 @@
+{
+ "personas": {
+  "P1": {
+   "name": "김하늘",
+   "age": 22,
+   "job": "대학생",
+   "home": "궁동",
+   "type": "카페형",
+   "desc": "수업 사이 카페에서 공부, 식사는 학교 앞에서 간단히",
+   "tx_count": 57,
+   "total": 411600,
+   "onton_paid": 90400,
+   "received": 12700,
+   "missed": 15847,
+   "by_category": {
+    "식사": {
+     "amount": 153800,
+     "count": 15,
+     "missed": 4305
+    },
+    "카페·디저트": {
+     "amount": 93200,
+     "count": 18,
+     "missed": 3114
+    },
+    "기타(추천 대상 아님)": {
+     "amount": 71300,
+     "count": 12,
+     "missed": 0
+    },
+    "장보기": {
+     "amount": 56700,
+     "count": 8,
+     "missed": 4472
+    },
+    "뷰티·미용": {
+     "amount": 15800,
+     "count": 1,
+     "missed": 2370
+    },
+    "문화·여가": {
+     "amount": 12200,
+     "count": 2,
+     "missed": 1586
+    },
+    "생활·건강": {
+     "amount": 8600,
+     "count": 1,
+     "missed": 0
+    }
+   }
+  },
+  "P2": {
+   "name": "이도윤",
+   "age": 27,
+   "job": "직장인",
+   "home": "둔산동",
+   "type": "외식·배달형",
+   "desc": "점심·저녁 대부분 외식이나 배달, 주말 장보기",
+   "tx_count": 59,
+   "total": 725400,
+   "onton_paid": 58400,
+   "received": 8284,
+   "missed": 29935,
+   "by_category": {
+    "식사": {
+     "amount": 398300,
+     "count": 29,
+     "missed": 15941
+    },
+    "장보기": {
+     "amount": 144800,
+     "count": 5,
+     "missed": 4706
+    },
+    "기타(추천 대상 아님)": {
+     "amount": 95400,
+     "count": 15,
+     "missed": 0
+    },
+    "뷰티·미용": {
+     "amount": 37300,
+     "count": 1,
+     "missed": 4849
+    },
+    "카페·디저트": {
+     "amount": 27700,
+     "count": 5,
+     "missed": 2834
+    },
+    "생활·건강": {
+     "amount": 21900,
+     "count": 4,
+     "missed": 1605
+    }
+   }
+  },
+  "P3": {
+   "name": "박서연",
+   "age": 25,
+   "job": "대학원생",
+   "home": "봉명동",
+   "type": "문화생활형",
+   "desc": "주말마다 영화·책방·노래방, 시장 반찬 자주 이용",
+   "tx_count": 42,
+   "total": 444900,
+   "onton_paid": 37000,
+   "received": 4970,
+   "missed": 29039,
+   "by_category": {
+    "문화·여가": {
+     "amount": 146600,
+     "count": 12,
+     "missed": 10745
+    },
+    "장보기": {
+     "amount": 114200,
+     "count": 6,
+     "missed": 8010
+    },
+    "식사": {
+     "amount": 79700,
+     "count": 6,
+     "missed": 9009
+    },
+    "기타(추천 대상 아님)": {
+     "amount": 61800,
+     "count": 10,
+     "missed": 0
+    },
+    "카페·디저트": {
+     "amount": 34200,
+     "count": 7,
+     "missed": 1275
+    },
+    "생활·건강": {
+     "amount": 8400,
+     "count": 1,
+     "missed": 0
+    }
+   }
+  }
+ }
+}
