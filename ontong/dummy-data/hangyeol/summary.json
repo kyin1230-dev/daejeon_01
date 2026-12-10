@@ -1,0 +1,67 @@
+{
+  "person": "한결 (27세 신입 직장인, 둔산동 자취) - 가상 인물",
+  "assumptions": {
+    "general_rate": 0.13,
+    "good_price_rate": 0.15,
+    "monthly_limit": 300000
+  },
+  "months": {
+    "2026-11": {
+      "total_spent": 500000,
+      "onton_paid": 0,
+      "card_at_onton_merchant": 300000,
+      "cashback_received": 0,
+      "cashback_missed": 39000,
+      "big_mart": 108000,
+      "by_category": {
+        "장보기": 224800,
+        "식사": 203800,
+        "카페·디저트": 58900,
+        "뷰티·생활": 12500
+      },
+      "tx_count": 57
+    },
+    "2026-12": {
+      "total_spent": 474800,
+      "onton_paid": 248000,
+      "card_at_onton_merchant": 5000,
+      "cashback_received": 34000,
+      "cashback_missed": 650,
+      "big_mart": 75000,
+      "by_category": {
+        "식사": 201400,
+        "장보기": 151200,
+        "카페·디저트": 76100,
+        "문화·여가": 46100
+      },
+      "tx_count": 60
+    },
+    "2027-01": {
+      "total_spent": 431400,
+      "onton_paid": 322100,
+      "card_at_onton_merchant": 0,
+      "cashback_received": 42000,
+      "cashback_missed": 0,
+      "big_mart": 0,
+      "by_category": {
+        "식사": 178600,
+        "장보기": 170700,
+        "카페·디저트": 46800,
+        "문화·여가": 27600,
+        "뷰티·생활": 7700
+      },
+      "tx_count": 45
+    }
+  },
+  "checkpoints": {
+    "1_nov_missed": 39000,
+    "2_lastweek_shops": "12곳 중 8곳 가맹점",
+    "2_dec_1to15_cashback": 20000,
+    "3_nov_big_mart": 108000,
+    "3_dec_cashback": 34000,
+    "4_jan_used_by_0118": 220000,
+    "4_jan_limit_reached": "2027-01-25",
+    "4_jan_cashback": 42000,
+    "4_jan_good_price_paid": 150000
+  }
+}
