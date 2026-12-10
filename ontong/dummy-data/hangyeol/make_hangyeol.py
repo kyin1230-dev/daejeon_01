@@ -1,16 +1,18 @@
-"""챙겼슈? 시연용 더미 결제 데이터: '한결의 3개월' (가상 데이터).
+"""챙겼슈? 시연용 더미 결제 데이터: '한결의 한 달' (가상 데이터).
 
-- 인물: 한결 (27세 신입 직장인, 둔산동 자취). 2026-11-01 ~ 2027-01-31 결제 내역.
+- 인물: 한결 (27세 신입 직장인, 둔산동 자취, 월 지출 약 70만 원).
+- 2026-11-01 ~ 2026-12-31 결제 내역. 11월은 앱을 쓰기 전, 12월은 챙겼슈?를 쓴 첫 달.
 - 가맹점 이름은 모두 가상이며 실제 업소와 무관합니다.
 - 캐시백 기준: 2026년 11~12월 대전시 발표. 일반 13%, 착한가격업소 15%(복지대상자 16%),
-  월 한도 70만 원. 한결은 일반 사용자. 1월도 같은 규칙이 이어진다고 가정.
+  월 한도 70만 원. 한결은 일반 사용자.
 - 숫자는 유스케이스 페이지와 맞춥니다.
-  - 한결의 월 지출은 약 70만 원 (월 한도와 같음)
-  ① 11월: 카드만 사용, 가맹점 결제 50만 원 -> 놓친 캐시백 65,000원
-  ② 12월 1~15일: 받은 캐시백 누적 30,000원 (지난주 결제한 가게 12곳 중 8곳이 가맹점)
-  ③ 12월 말: 12월 누적 60,000원 (대형마트 -> 전통시장 반찬가게)
-  ④ 1월: 한도 70만 원을 모두 가맹점에서 사용 -> 최대 98,000원
-         = 착한가격업소 35만 원 x 15% + 일반 가맹점 35만 원 x 13%
+  11월: 카드만 사용. 지출 70만 원 중 가맹점 50만 원 -> 놓친 캐시백 65,000원, 대형마트 10만 8천 원
+  12월 누적 캐시백
+   ① 12/1  앱 연결, 11월 내역 분석                    0원
+   ② 12/1~7 충전, 자주 가는 가게부터 (지난주 12곳 중 8곳 가맹점)  20,000원
+   ③ 12/8~20 대형마트 대신 반찬가게(착한가격)          60,000원
+   ④ 12/21~31 남은 기간 최대 계획                     98,000원
+  12월 = 착한가격업소 35만 원 x 15% + 일반 가맹점 35만 원 x 13% = 98,000원 (월 한도 70만 원을 모두 채움)
 """
 import csv, json, random
 from collections import defaultdict
@@ -128,60 +130,35 @@ fit(nov, NON, 92_000, (date(2026,11,1),date(2026,11,22)))   # 11월 총지출 70
 fit(nov, ONTON_G, 500_000, (date(2026,11,1),date(2026,11,22)))            # 일반 가맹점 50만 원 -> 놓친 65,000원
 for r in nov: r.append("신용카드")
 
-# ---------------- ② 12/1~12/15: 12/2 가입·충전 후 가맹점은 온통대전 ----------------
-dec1_routine = [
- ("C01","wd",.6,8,9), ("K01","wd",.5,12,13), ("K03","wd",.35,12,13), ("K02","wd",.15,12,13),
- ("K07","any",.12,19,22), ("C03","we",.3,14,17), ("C02","wd",.15,15,17), ("G03","any",.25,21,23),
- ("G04","we",.35,11,13), ("K04","we",.3,18,20), ("F03","we",.15,15,18),
-]
-dec1 = plan(date(2026,12,2), date(2026,12,15), dec1_routine)
-for d in (5, 12):
-    dec1.append([tm(date(2026,12,d),11,13),"G01",amt("G01")])
-fit(dec1, {"G01"}, 45_000, (date(2026,12,2),date(2026,12,15)))
-fit(dec1, ONTON_G, 150_000, (date(2026,12,2),date(2026,12,15)))            # 150,000 x 13% = 19,500
-fit(dec1, ONTON_B, 70_000, (date(2026,12,2),date(2026,12,15)))             #  70,000 x 15% = 10,500  -> 30,000
-fit(dec1, NON, 100_000, (date(2026,12,2),date(2026,12,15)))
-for r in dec1: r.append("온통대전" if MI[r[1]][4] else "신용카드")
-dec1.append([tm(date(2026,12,1),12,13),"K01",5000,"신용카드"])   # 가입 전날
-
-# ---------------- ③ 12/16~12/31: 대형마트 대신 반찬가게, 배달 대신 포장 ----------------
-dec2_routine = [
- ("C01","wd",.5,8,9), ("K01","wd",.3,12,13), ("K03","wd",.3,12,13), ("G02","any",.3,19,20),
- ("C04","we",.4,10,12), ("K07","any",.05,19,22), ("C03","we",.2,14,17), ("G03","any",.15,21,23),
- ("F01","we",.2,19,21),
-]
-dec2 = plan(date(2026,12,16), date(2026,12,31), dec2_routine)
-dec2.append([datetime(2026,12,21,19,25),"G02",amt("G02")])   # 퇴근길 질문 직후 첫 방문
-dec2.append([tm(date(2026,12,19),11,13),"G01",amt("G01")])   # 질문 전 마지막 대형마트
-fit(dec2, {"G01"}, 30_000, (date(2026,12,22),date(2026,12,31)))
-fit(dec2, ONTON_G, 120_000, (date(2026,12,22),date(2026,12,31)))            # 15,600
-fit(dec2, ONTON_B, 96_000, (date(2026,12,22),date(2026,12,31)))             # 14,400 -> 12월 60,000
-fit(dec2, NON, 84_000, (date(2026,12,22),date(2026,12,31)))
-for r in dec2: r.append("온통대전" if MI[r[1]][4] else "신용카드")
-
-# ---------------- ④ 1월: 한결의 최대 캐시백 계획 ----------------
-JAN = (date(2027,1,1), date(2027,1,31))
-jan_routine = [
- ("K03","wd",.6,12,13), ("K08","wd",.5,12,13),               # 점심: 착한가격 식당
- ("G02","any",.35,19,20),                                   # 장보기: 반찬가게
- ("C01","wd",.8,8,9), ("C02","we",.4,14,17),                # 카페(일반)
- ("G03","any",.3,21,23), ("G04","we",.5,11,13),             # 편의점·동네마트(일반)
- ("K04","we",.4,18,20), ("K02","wd",.2,19,20), ("K05","wd",.15,12,13),  # 저녁·외식(일반)
- ("F02","we",.2,14,17), ("F03","we",.25,15,18),             # 여가(일반 가맹점)
-]
-jan = plan(*JAN, jan_routine)
-jan.append([tm(date(2027,1,9),11,13),"B01",amt("B01")])
-jan.append([tm(date(2027,1,16),10,12),"B02",amt("B02")])
-jan.append([tm(date(2027,1,30),10,12),"B02",amt("B02")])
-for mids, target in [({"K03","K08"},200_000), ({"G02"},120_000), ({"B01","B02"},30_000),   # 착한가격 35만
-                     ({"C01","C02"},100_000), ({"G03","G04"},100_000),
-                     ({"K04","K02","K05"},100_000), ({"F02","F03"},50_000)]:            # 일반 35만
-    fit(jan, mids, target, JAN)
-for r in jan: r.append("온통대전" if MI[r[1]][4] else "신용카드")
+# ---------------- 12월: 챙겼슈?를 쓴 첫 달 (모든 결제를 온통대전 가맹점에서) ----------------
+P1 = (date(2026,12,1), date(2026,12,7))    # ② 충전, 자주 가던 가게부터
+P2 = (date(2026,12,8), date(2026,12,20))   # ③ 대형마트 -> 반찬가게
+P3 = (date(2026,12,21), date(2026,12,31))  # ④ 남은 기간 최대 계획
+dec = []
+p1 = plan(*P1, [("C01","wd",.7,8,9), ("K01","wd",.7,12,13), ("K02","wd",.2,19,20), ("G03","any",.3,21,23),
+                ("G04","we",.5,11,13), ("K04","we",.4,18,20), ("C02","we",.4,14,17), ("K03","wd",.3,12,13)])
+p1.append([tm(date(2026,12,5),10,12),"B02",amt("B02")])
+fit(p1, ONTON_G, 110_000, P1)              # 14,300
+fit(p1, ONTON_B, 38_000, P1)               #  5,700  -> 누적 20,000
+p2 = plan(*P2, [("C01","wd",.7,8,9), ("K03","wd",.5,12,13), ("K08","wd",.3,12,13), ("K01","wd",.2,12,13),
+                ("G02","any",.3,19,20), ("G03","any",.25,21,23), ("G04","we",.4,11,13), ("K05","wd",.1,12,13),
+                ("F03","we",.3,15,18), ("C02","we",.3,14,17)])
+p2.append([datetime(2026,12,8,19,20),"G02",amt("G02")])   # ③ 대화 직후 첫 방문
+p2.append([tm(date(2026,12,12),11,13),"B01",amt("B01")])
+fit(p2, ONTON_G, 134_500, P2)              # 17,485
+fit(p2, ONTON_B, 150_100, P2)              # 22,515 -> 누적 60,000
+p3 = plan(*P3, [("C01","wd",.7,8,9), ("K03","wd",.6,12,13), ("K08","wd",.5,12,13), ("G02","any",.4,19,20),
+                ("G03","any",.25,21,23), ("G04","we",.4,11,13), ("K04","we",.4,18,20), ("F02","we",.3,14,17)])
+p3.append([tm(date(2026,12,26),10,12),"B02",amt("B02")])
+fit(p3, ONTON_G, 105_500, P3)              # 13,715
+fit(p3, ONTON_B, 161_900, P3)              # 24,285 -> 12월 98,000
+for part in (p1, p2, p3):
+    for r in part: r.append("온통대전")
+dec = p1 + p2 + p3
 
 # ---------------- 캐시백 계산과 저장 ----------------
-stage_of = lambda t: 1 if t < datetime(2026,12,1) else 2 if t < datetime(2026,12,16) else 3 if t.year == 2026 else 4
-rows = sorted(nov + dec1 + dec2 + jan, key=lambda r: r[0])
+stage_of = lambda t: 1 if t < datetime(2026,12,1) else 2 if t < datetime(2026,12,8) else 3 if t < datetime(2026,12,21) else 4
+rows = sorted(nov + dec, key=lambda r: r[0])
 used = defaultdict(int)
 out = []
 for i, (t, mid, a, pay) in enumerate(rows, 1):
@@ -230,18 +207,19 @@ shops = {r["merchant_id"]: r["is_onton_merchant"] for r in lastweek}
 upto = lambda d: [r for r in out if r["approved_at"] < d]
 summary = dict(
   person="한결 (27세 신입 직장인, 둔산동 자취) - 가상 인물",
-  assumptions=dict(general_rate=0.13, good_price_rate=0.15, welfare_rate=0.16, monthly_limit=LIMIT, basis="2026년 11~12월 대전시 발표, 1월도 동일 가정"),
-  months={ym: month(ym) for ym in ("2026-11","2026-12","2027-01")},
+  assumptions=dict(general_rate=0.13, good_price_rate=0.15, welfare_rate=0.16, monthly_limit=LIMIT, basis="2026년 11~12월 대전시 발표"),
+  months={ym: month(ym) for ym in ("2026-11","2026-12")},
   checkpoints={
     "1_nov_missed": s(lambda r: r["approved_at"].startswith("2026-11"), "cashback_missed"),
+    "1_nov_onton_merchant_spent": sum(r["amount"] for r in out if r["approved_at"].startswith("2026-11") and r["is_onton_merchant"]),
     "2_lastweek_shops": f"{len(shops)}곳 중 {sum(shops.values())}곳 가맹점",
-    "2_dec_1to15_cashback": s(lambda r: "2026-12-01" <= r["approved_at"][:10] <= "2026-12-15", "cashback_received"),
+    "2_cum_by_1207": s(lambda r: "2026-12-01" <= r["approved_at"][:10] <= "2026-12-07", "cashback_received"),
     "3_nov_big_mart": s(lambda r: r["approved_at"].startswith("2026-11") and r["merchant_id"]=="G01", "amount"),
-    "3_dec_cashback": s(lambda r: r["approved_at"].startswith("2026-12"), "cashback_received"),
-    "4_jan_total_spent": sum(r["amount"] for r in out if r["approved_at"].startswith("2027-01")),
-    "4_jan_good_price_paid": sum(r["amount"] for r in out if r["approved_at"].startswith("2027-01") and r["pay_method"]=="온통대전" and r["is_good_price"]),
-    "4_jan_general_paid": sum(r["amount"] for r in out if r["approved_at"].startswith("2027-01") and r["pay_method"]=="온통대전" and not r["is_good_price"]),
-    "4_jan_cashback": s(lambda r: r["approved_at"].startswith("2027-01"), "cashback_received"),
+    "3_cum_by_1220": s(lambda r: "2026-12-01" <= r["approved_at"][:10] <= "2026-12-20", "cashback_received"),
+    "4_spent_by_1220": sum(r["amount"] for r in out if "2026-12-01" <= r["approved_at"][:10] <= "2026-12-20"),
+    "4_dec_good_price_paid": sum(r["amount"] for r in out if r["approved_at"].startswith("2026-12") and r["is_good_price"]),
+    "4_dec_general_paid": sum(r["amount"] for r in out if r["approved_at"].startswith("2026-12") and not r["is_good_price"]),
+    "4_dec_cashback": s(lambda r: r["approved_at"].startswith("2026-12"), "cashback_received"),
   })
 (OUT/"summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
 print(json.dumps(summary["checkpoints"], ensure_ascii=False, indent=1))
