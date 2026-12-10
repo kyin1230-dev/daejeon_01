@@ -16,13 +16,12 @@
       "cashback_missed": 65000,
       "big_mart": 108000,
       "by_category": {
-        "장보기": 304500,
-        "식사": 284000,
-        "카페·디저트": 85500,
-        "문화·여가": 13500,
-        "뷰티·생활": 12500
+        "식사": 308300,
+        "장보기": 205700,
+        "카페·디저트": 114600,
+        "문화·여가": 71400
       },
-      "tx_count": 72
+      "tx_count": 78
     },
     "2026-12": {
       "total_spent": 700000,
@@ -32,10 +31,10 @@
       "cashback_missed": 0,
       "big_mart": 0,
       "by_category": {
-        "식사": 375200,
-        "장보기": 157500,
-        "카페·디저트": 140700,
-        "뷰티·생활": 26600
+        "식사": 382800,
+        "장보기": 148100,
+        "카페·디저트": 141100,
+        "뷰티·생활": 28000
       },
       "tx_count": 99
     }
@@ -50,6 +49,43 @@
     "4_spent_by_1220": 420000,
     "4_dec_good_price_paid": 700000,
     "4_dec_general_paid": 0,
+    "3_cafe_habit": {
+      "merchant": "프랜차이즈 카페 둔산점",
+      "visits": 10,
+      "spent": 55000,
+      "nearby_onton": [
+        {
+          "name": "둔산 착한다방",
+          "meters": 149,
+          "walk_min": 3,
+          "good_price": true,
+          "rate": 0.15,
+          "avg_price": 2500,
+          "same_visits_cost": 25000,
+          "same_visits_cashback": 3750
+        },
+        {
+          "name": "회사 1층 카페",
+          "meters": 63,
+          "walk_min": 1,
+          "good_price": false,
+          "rate": 0.13,
+          "avg_price": 3500,
+          "same_visits_cost": 35000,
+          "same_visits_cashback": 4550
+        },
+        {
+          "name": "둔산 로스터리 하루",
+          "meters": 340,
+          "walk_min": 7,
+          "good_price": false,
+          "rate": 0.13,
+          "avg_price": 5000,
+          "same_visits_cost": 50000,
+          "same_visits_cashback": 6500
+        }
+      ]
+    },
     "4_dec_cashback": 105000
   }
 }

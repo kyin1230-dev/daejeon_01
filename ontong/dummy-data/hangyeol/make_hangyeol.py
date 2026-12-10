@@ -57,6 +57,27 @@ M = [
 ]
 MI = {m[0]: m for m in M}
 
+# 가게 위치 (가상): 한결 회사 정문을 (0, 0)으로 둔 동(+)·북(+) 방향 거리(m).
+# 위도·경도는 둔산동 부근 기준점에서 계산한 가짜 좌표이며 실제 업소 위치가 아닙니다.
+XY = {
+ "K01":(120,100), "K02":(-180,140), "K03":(90,-80), "K04":(-1180,260), "K05":(260,180),
+ "K06":(210,-150), "K07":(None,None), "K08":(-60,-170), "K09":(-1260,120),
+ "C01":(0,20), "C02":(-250,180), "C03":(60,40), "C04":(-1320,240), "C05":(170,-60),
+ "G01":(520,-420), "G02":(-1250,150), "G03":(-1300,230), "G04":(-1350,320),
+ "F01":(480,-380), "F02":(-120,260), "F03":(380,-300),
+ "B01":(-1220,300), "B02":(-1340,180), "B03":(240,-120),
+}
+HOME = (-1300, 200)          # 한결 자취방 (갈마동)
+BASE = (36.3510, 127.3850)   # 기준점 위도·경도 (가상)
+def latlng(mid):
+    x, y = XY[mid]
+    if x is None: return ("", "")
+    return (round(BASE[0] + y / 111_000, 6), round(BASE[1] + x / 89_500, 6))
+def dist(a, b):
+    (x1, y1), (x2, y2) = XY[a], XY[b]
+    return round(((x1 - x2) ** 2 + (y1 - y2) ** 2) ** 0.5)
+walk = lambda m: max(1, round(m * 1.3 / 67))   # 골목길 1.3배, 분당 67m
+
 def days(a, b):
     d = a
     while d <= b:
@@ -116,7 +137,7 @@ ONTON_B = {m[0] for m in M if m[4] and m[5]}
 # ---------------- ① 11월: 전부 신용카드 ----------------
 nov_routine = [
  ("C01","wd",.6,8,9), ("K01","wd",.55,12,13), ("K02","wd",.25,12,13), ("K05","wd",.12,12,13),
- ("K06","wd",.12,12,13), ("K07","any",.18,19,22), ("C03","we",.5,14,17), ("C02","wd",.15,15,17),
+ ("K06","wd",.12,12,13), ("K07","any",.18,19,22), ("C02","wd",.15,15,17),
  ("G03","any",.3,21,23), ("G04","we",.35,11,13), ("K04","we",.3,18,20), ("F03","we",.12,15,18),
  ("F02","we",.08,14,17), ("F01","we",.15,19,21), ("B03","any",.05,18,20),
 ]
@@ -127,12 +148,17 @@ wk = [(23,"C01",8),(23,"K01",12),(24,"K02",12),(24,"K07",20),(25,"C01",8),(25,"K
       (28,"C03",15),(29,"K04",19),(29,"G01",17)]
 nov += [[tm(date(2026,11,d),h,h+1),mid,amt(mid)] for d,mid,h in wk]
 nov += [[tm(date(2026,11,30),12,13),"K01",amt("K01")]]
+# 자주 가는 카페: 회사 앞 프랜차이즈 카페(비가맹점), 평일 점심 뒤 9번 + 지난주 토요일 1번 = 10번
+for d in (3, 5, 6, 10, 12, 13, 17, 19, 20):
+    nov.append([tm(date(2026,11,d),13,14),"C03",5500])
+for r in nov:
+    if r[1] == "C03": r[2] = 5500
 # 대형마트는 11월 10만 8천 원
 for d in (7, 15):
     nov.append([tm(date(2026,11,d),11,13),"G01",amt("G01")])
 fit(nov, {"G01"}, 108_000, (date(2026,11,1),date(2026,11,22)))
-NON = {m[0] for m in M if not m[4]} - {"G01"}
-fit(nov, NON, 92_000, (date(2026,11,1),date(2026,11,22)))   # 11월 총지출 70만 원
+NON = {m[0] for m in M if not m[4]} - {"G01", "C03"}
+fit(nov, NON, 92_000 - 55_000, (date(2026,11,1),date(2026,11,22)))   # 11월 총지출 70만 원
 fit(nov, ONTON_G, 500_000, (date(2026,11,1),date(2026,11,22)))            # 일반 가맹점 50만 원 -> 놓친 65,000원
 for r in nov: r.append("신용카드")
 
@@ -186,8 +212,16 @@ with open(OUT/"transactions.csv","w",newline="",encoding="utf-8-sig") as f:
     w = csv.DictWriter(f, fieldnames=list(out[0])); w.writeheader(); w.writerows(out)
 with open(OUT/"merchants.csv","w",newline="",encoding="utf-8-sig") as f:
     w = csv.writer(f)
-    w.writerow(["merchant_id","merchant_name","category","dong","is_onton_merchant","is_good_price","avg_price"])
-    w.writerows(M)
+    w.writerow(["merchant_id","merchant_name","category","dong","is_onton_merchant","is_good_price","avg_price","lat","lng","m_from_office","m_from_home"])
+    for m in M:
+        far = lambda p: "" if XY[m[0]][0] is None else round(((XY[m[0]][0]-p[0])**2 + (XY[m[0]][1]-p[1])**2) ** 0.5)
+        w.writerow(list(m) + list(latlng(m[0])) + [far((0, 0)), far(HOME)])
+
+# 비가맹점 단골 가게 -> 근처(500m 안) 같은 업종 가맹점 추천 (챗봇 답변 근거)
+def nearby(mid, radius=500):
+    cat = MI[mid][2]
+    c = [(o, dist(mid, o)) for o in MI if o != mid and MI[o][2] == cat and MI[o][4] and XY[o][0] is not None and dist(mid, o) <= radius]
+    return sorted(c, key=lambda x: (-MI[x[0]][5], x[1]))
 
 # ---------------- 요약 (페이지 숫자 검증용) ----------------
 def s(cond, key):
@@ -221,6 +255,13 @@ summary = dict(
     "4_spent_by_1220": sum(r["amount"] for r in out if "2026-12-01" <= r["approved_at"][:10] <= "2026-12-20"),
     "4_dec_good_price_paid": sum(r["amount"] for r in out if r["approved_at"].startswith("2026-12") and r["is_good_price"]),
     "4_dec_general_paid": sum(r["amount"] for r in out if r["approved_at"].startswith("2026-12") and not r["is_good_price"]),
+    "3_cafe_habit": (lambda rs: dict(
+        merchant=MI["C03"][1], visits=len(rs), spent=sum(r["amount"] for r in rs),
+        nearby_onton=[dict(name=MI[o][1], meters=d, walk_min=walk(d), good_price=bool(MI[o][5]),
+                           rate=RATE[MI[o][5]], avg_price=MI[o][6],
+                           same_visits_cost=MI[o][6]*len(rs), same_visits_cashback=round(MI[o][6]*len(rs)*RATE[MI[o][5]]))
+                      for o, d in nearby("C03")]))(
+        [r for r in out if r["approved_at"].startswith("2026-11") and r["merchant_id"]=="C03"]),
     "4_dec_cashback": s(lambda r: r["approved_at"].startswith("2026-12"), "cashback_received"),
   })
 (OUT/"summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
