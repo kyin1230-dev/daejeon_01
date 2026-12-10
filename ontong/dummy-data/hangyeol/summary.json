@@ -28,29 +28,28 @@
       "total_spent": 700000,
       "onton_paid": 700000,
       "card_at_onton_merchant": 0,
-      "cashback_received": 98000,
+      "cashback_received": 105000,
       "cashback_missed": 0,
       "big_mart": 0,
       "by_category": {
-        "장보기": 277500,
-        "식사": 243100,
-        "카페·디저트": 73300,
-        "뷰티·생활": 56000,
-        "문화·여가": 50100
+        "식사": 375200,
+        "장보기": 157500,
+        "카페·디저트": 140700,
+        "뷰티·생활": 26600
       },
-      "tx_count": 85
+      "tx_count": 99
     }
   },
   "checkpoints": {
     "1_nov_missed": 65000,
     "1_nov_onton_merchant_spent": 500000,
     "2_lastweek_shops": "12곳 중 8곳 가맹점",
-    "2_cum_by_1207": 20000,
+    "2_cum_by_1207": 21000,
     "3_nov_big_mart": 108000,
-    "3_cum_by_1220": 60000,
-    "4_spent_by_1220": 432600,
-    "4_dec_good_price_paid": 350000,
-    "4_dec_general_paid": 350000,
-    "4_dec_cashback": 98000
+    "3_cum_by_1220": 63000,
+    "4_spent_by_1220": 420000,
+    "4_dec_good_price_paid": 700000,
+    "4_dec_general_paid": 0,
+    "4_dec_cashback": 105000
   }
 }
