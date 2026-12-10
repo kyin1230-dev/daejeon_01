@@ -3,7 +3,9 @@
   "assumptions": {
     "general_rate": 0.13,
     "good_price_rate": 0.15,
-    "monthly_limit": 300000
+    "welfare_rate": 0.16,
+    "monthly_limit": 700000,
+    "basis": "2026년 11~12월 대전시 발표, 1월도 동일 가정"
   },
   "months": {
     "2026-11": {
@@ -37,20 +39,20 @@
       "tx_count": 60
     },
     "2027-01": {
-      "total_spent": 431400,
-      "onton_paid": 322100,
+      "total_spent": 500000,
+      "onton_paid": 450000,
       "card_at_onton_merchant": 0,
-      "cashback_received": 42000,
+      "cashback_received": 64500,
       "cashback_missed": 0,
       "big_mart": 0,
       "by_category": {
-        "식사": 178600,
-        "장보기": 170700,
-        "카페·디저트": 46800,
-        "문화·여가": 27600,
-        "뷰티·생활": 7700
+        "식사": 200000,
+        "장보기": 150000,
+        "카페·디저트": 70000,
+        "뷰티·생활": 52800,
+        "문화·여가": 27200
       },
-      "tx_count": 45
+      "tx_count": 66
     }
   },
   "checkpoints": {
@@ -59,9 +61,9 @@
     "2_dec_1to15_cashback": 20000,
     "3_nov_big_mart": 108000,
     "3_dec_cashback": 34000,
-    "4_jan_used_by_0118": 220000,
-    "4_jan_limit_reached": "2027-01-25",
-    "4_jan_cashback": 42000,
-    "4_jan_good_price_paid": 150000
+    "4_jan_total_spent": 500000,
+    "4_jan_good_price_paid": 300000,
+    "4_jan_general_paid": 150000,
+    "4_jan_cashback": 64500
   }
 }
