@@ -1,6 +1,6 @@
 """챙겼슈? 시연용 더미 결제 데이터: '한결의 한 달' (가상 데이터).
 
-- 인물: 한결 (27세 신입 직장인, 둔산동 자취 1인 가구, 버스·도시철도 출퇴근, 온통대전을 모름).
+- 인물: 한결 (27세 신입 직장인, 갈마동 자취 1인 가구, 회사는 둔산동, 버스·도시철도 출퇴근, 온통대전을 모름).
 - 월 소비 182만 원(2026년 3분기 1인 가구 평균) 중 이 데이터에는 동네 생활비 70만 원만 담음.
   월세·통신·보험·교통 등 고정비 112만 원은 온통대전 캐시백 대상이 아니라서 제외.
 - 11월 동네 생활비 70만 원 = 가맹점 50만 원 + 비가맹점 20만 원(대형마트 10만 8천 원, 배달·프랜차이즈 카페·영화관 등).
@@ -242,7 +242,7 @@ lastweek = [r for r in out if "2026-11-23" <= r["approved_at"][:10] <= "2026-11-
 shops = {r["merchant_id"]: r["is_onton_merchant"] for r in lastweek}
 upto = lambda d: [r for r in out if r["approved_at"] < d]
 summary = dict(
-  person="한결 (27세 신입 직장인, 둔산동 자취) - 가상 인물",
+  person="한결 (27세 신입 직장인, 갈마동 자취, 둔산동 회사) - 가상 인물",
   assumptions=dict(general_rate=0.13, good_price_rate=0.15, welfare_rate=0.16, monthly_limit=LIMIT, basis="2026년 11~12월 대전시 발표"),
   months={ym: month(ym) for ym in ("2026-11","2026-12")},
   checkpoints={
