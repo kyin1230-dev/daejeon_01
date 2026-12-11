@@ -32,3 +32,8 @@ from public.hangyeol_transactions t
 left join public.merchant_places p on p.id = t.merchant_id
 left join public.hangyeol_nonmerchants n on n.store_ref = t.store_ref;
 grant select on public.hangyeol_transactions_geo to anon, authenticated;
+
+-- 로그인 없이(anon)도 가맹점 좌표를 읽을 수 있게 읽기 전용 허용 (2026-12-11 적용)
+-- 가맹점 정보는 공공데이터(이름·주소·업종·좌표)라 공개해도 됨. 쓰기 권한은 주지 않음.
+create policy "read merchants anon" on public.merchants for select to anon using (true);
+create policy "read merchant_categories anon" on public.merchant_categories for select to anon using (true);
