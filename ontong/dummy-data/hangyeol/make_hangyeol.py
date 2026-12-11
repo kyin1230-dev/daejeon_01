@@ -7,6 +7,8 @@
 - 실제(보도 기준): 월별 캐시백 규정 (RULES 아래 출처). 기사마다 설명이 조금 달라 '확인 필요'.
 - 실제: 비가맹점 4곳 (nonmerchants.csv). Supabase 가맹점 표에 없는 실제 매장(스타벅스 대전둔산점, 이마트 둔산점,
   롯데시네마 대전센트럴, 롯데백화점 대전점). 주소는 검색으로 확인, 좌표는 같은 건물에 있는 가맹점 좌표를 씀.
+- 실제: 배달 가게 9곳 (merchants.csv 의 group=배달). 도마동 집 근처 실제 가맹점(치킨·피자·족발·중식·분식·버거).
+  그 가게가 배달의민족·땡겨요에 실제로 입점했는지는 확인 필요.
 - 만든 값: 결제 날짜·시간·금액. 한결은 가상 인물이라 실제 결제 내역은 있을 수 없음.
 
 한결 (27세, 도마동 자취, 둔산동 오라클빌딩 학원 근무, 여자친구 있음)
@@ -18,6 +20,10 @@
 - 매달 비가맹점(스타벅스·이마트·영화관)은 일반 카드. 캐시백 대상이 아니라 놓친 캐시백도 없음.
 - 12월: 챙겼슈? 사용. 가맹점 결제는 모두 온통대전(동네 생활비 + 데이트 저녁 2번 = 한도 70만 원),
   일반 카드는 비가맹점에서만 씀 (일반 가맹점 35만 원 x 13% + 착한가격업소 35만 원 x 15% = 98,000원).
+- 배달: 7~11월은 배달의민족으로 주 2번(한 번 2~3만 원), 일반 카드. 배민은 온통대전 결제가 안 됨.
+  12월은 땡겨요(공공배달앱, 온통대전 결제 가능)로 바꿔 온통대전으로 결제, 10만 원 이내, 한도 70만 원 안.
+  땡겨요 결제 캐시백은 7%로 계산 (팀이 땡겨요 앱에서 본 '대전 최대 7%'. 13%가 맞을 수도 있어 확인 필요).
+  7~11월 배민 주문의 놓친 캐시백 = 땡겨요+온통대전으로 시켰다면 받았을 7% (그달 한도 안에서).
 - cashback_missed: 일반 카드로 낸 가맹점 결제를 온통대전으로 냈다면 받았을 캐시백 (그달 한도 안에서).
 
 실행: python3 make_hangyeol.py
@@ -31,7 +37,9 @@ random.seed(1211)
 OUT = Path(__file__).parent
 LIFE = 700_000                       # 한 달 동네 생활비
 ONTONG = {10: 50_000, 11: 250_000, 12: 700_000}   # 달마다 온통대전으로 쓴 돈
-DEC_GOOD = 350_000                   # 12월 착한가격업소 사용액 (나머지 35만 원은 일반 가맹점)
+DEC_GOOD = 350_000                   # 12월 착한가격업소 사용액 (나머지 35만 원은 일반 가맹점·배달)
+DELIVERY_RATE = 0.07                 # 땡겨요에서 온통대전 결제 시 캐시백 (확인 필요)
+DEC_DELIVERY_MAX = 100_000           # 12월 땡겨요 배달 상한
 
 # 월별 캐시백 규정 (2026년 대전시 발표 보도 기준, 확인 필요)
 # - 7~8월: 재정 부족으로 캐시백 중단 (세계일보 2026-08-27)
@@ -57,7 +65,7 @@ for r in csv.DictReader(open(OUT / "nonmerchants.csv", encoding="utf-8-sig")):
     M[r["store_ref"]] = dict(r, merchant_name=r["store_name"], is_good_price=0, is_franchise=1, onton=0)
 
 def pick(area, group, good=None, franchise=None):
-    c = [k for k, r in M.items() if r["onton"] and r["area"] == area and r["group"] == group
+    c = [k for k, r in M.items() if r["onton"] and r["group"] != "배달" and r["area"] == area and r["group"] == group
          and (good is None or r["is_good_price"] == good) and (franchise is None or r["is_franchise"] == franchise)]
     assert c, (area, group, good, franchise)
     return c
@@ -121,7 +129,7 @@ def balance_dec(tx, LIFE):
     good = lambda: sum(a for _, m, a in tx if M[m]["is_good_price"])
     def alt(i, want_good):
         r = M[tx[i][1]]
-        return [k for k, x in M.items() if x["area"] == r["area"] and x["group"] == r["group"] and x["is_good_price"] == want_good]
+        return [k for k, x in M.items() if x["onton"] and x["area"] == r["area"] and x["group"] == r["group"] and x["is_good_price"] == want_good]
     for _ in range(500):
         diff = DEC_GOOD - good()
         if abs(diff) < 3000: break
@@ -177,11 +185,37 @@ def dec_date_onton(y):
         tx.append((at2(d, 18, 20), mid, R2.randrange(55000, 70001, 500)))
     return tx
 
+R3 = random.Random(1225)   # 배달 결제 전용 (다른 결제 숫자가 바뀌지 않게 따로 뽑음)
+DELIV = [k for k, r in M.items() if r["group"] == "배달"]
+DPRICE = {"치킨": (20000, 28000), "피자": (23000, 32000), "족발·보쌈": (30000, 38000), "중식": (18000, 26000),
+          "분식": (15000, 22000), "버거": (15000, 22000)}
+def at3(d, h1, h2):
+    return datetime(d.year, d.month, d.day, R3.randint(h1, h2 - 1), R3.randrange(0, 60, 5))
+def delivery_plan(y, m, busy=()):
+    """배달 저녁: 7~11월 배민 주 2번, 12월 땡겨요 4번(10만 원 이내). 밖에서 저녁을 먹은 날(busy)은 피함."""
+    days = month_days(y, m); tx = []
+    if m < 12:
+        weeks = defaultdict(list)
+        for d in days:
+            if d not in busy: weeks[d.isocalendar()[1]].append(d)
+        for ds in weeks.values():
+            for d in R3.sample(ds, min(2, len(ds))):
+                mid = R3.choice(DELIV); lo, hi = DPRICE[M[mid]["sub_type"]]
+                tx.append((at3(d, 19, 22), mid, R3.randrange(lo, hi + 1, 500)))
+    else:
+        cheap = [k for k in DELIV if M[k]["sub_type"] in ("치킨", "중식", "분식", "버거")]
+        for d in (date(y, 12, 3), date(y, 12, 10), date(y, 12, 17), date(y, 12, 23)):
+            mid = R3.choice(cheap); lo, hi = DPRICE[M[mid]["sub_type"]]
+            tx.append((at3(d, 19, 22), mid, R3.randrange(lo, hi + 1, 500)))
+        while sum(a for *_, a in tx) > DEC_DELIVERY_MAX: tx[-1] = (tx[-1][0], tx[-1][1], tx[-1][2] - 1000)
+    return tx
+
 STAGE = {7: "1_일반카드만", 8: "1_일반카드만", 9: "1_일반카드만", 10: "2_온통대전_발급", 11: "3_잘_못_씀", 12: "4_챙겼슈_사용"}
 out = []; n = 0
 for m in range(7, 13):
     dd = dec_date_onton(2026) if m == 12 else []
-    life = life_plan(2026, m, LIFE - sum(a for *_, a in dd)) if m == 12 else life_plan(2026, m)
+    dv = delivery_plan(2026, m) if m == 12 else []
+    life = life_plan(2026, m, LIFE - sum(a for *_, a in dd) - sum(a for *_, a in dv)) if m == 12 else life_plan(2026, m)
     if m == 12: ONTONG[12] = sum(a for *_, a in life)
     # 온통대전 결제 표시: 10월은 20일 이후부터, 11월은 1일부터 충전액이 바닥날 때까지
     on = set(); left = ONTONG.get(m, 0)
@@ -196,6 +230,17 @@ for m in range(7, 13):
     rows = [(t, mid, a, "온통대전" if i in on else "신용카드") for i, (t, mid, a) in enumerate(life)]
     if m < 12: rows += [(t, mid, a, "신용카드") for t, mid, a in date_plan(2026, m)]
     rows += [(t, mid, a, "온통대전") for t, mid, a in dd]
+    busy = {t.date() for t, mid, a, _ in rows if t.hour >= 18 and M[mid]["group"] in ("식사", "데이트 외식")}
+    if m < 12: dv = delivery_plan(2026, m, busy)
+    else:   # 12월: 정한 금액은 그대로, 날짜만 그 주에 밖에서 저녁을 안 먹은 날로 옮김
+        dv2 = []
+        for t, mid, a in dv:
+            d = t.date()
+            if d in busy:
+                d = min((x for x in month_days(2026, 12) if x not in busy and x not in {u.date() for u, *_ in dv2}), key=lambda x: abs((x - d).days))
+            dv2.append((t.replace(day=d.day), mid, a))
+        dv = dv2
+    rows += [(t, mid, a, "온통대전" if m == 12 else "신용카드") for t, mid, a in dv]
     rows += [(t, mid, a, "신용카드") for t, mid, a in nonmerchant_plan(2026, m)]
     used = 0
     # 한도는 온통대전 결제가 먼저 차지하고, 남은 한도 안에서 카드 결제의 '놓친 캐시백'을 계산
@@ -204,6 +249,7 @@ for m in range(7, 13):
         rate = 0 if rl is None else (rl["good"] if r["is_good_price"] else rl["general"])
         got = missed = 0
         if not r["onton"]: rate = 0
+        if rl and r["group"] == "배달": rate = DELIVERY_RATE
         if rl and r["onton"]:
             room = max(0, rl["limit"] - used)
             base = min(a, room)
@@ -212,6 +258,7 @@ for m in range(7, 13):
             used += base
         out.append(dict(tx_id=f"H{n:04d}", approved_at=t.strftime("%Y-%m-%d %H:%M"), stage=STAGE[m],
             merchant_id=mid if r["onton"] else "", store_ref="" if r["onton"] else mid, is_onton_merchant=r["onton"],
+            order_app=("땡겨요" if m == 12 else "배달의민족") if r["group"] == "배달" else "",
             merchant_name=r["merchant_name"], group=r["group"], sub_type=r["sub_type"], area=r["area"],
             amount=a, pay_method=pay, is_good_price=r["is_good_price"], cashback_rate=rate,
             cashback_received=got, cashback_missed=missed))
@@ -232,6 +279,9 @@ def month(ym):
                 ontong_good_price=s(lambda r: r["pay_method"] == "온통대전" and r["is_good_price"]),
                 ontong_general=s(lambda r: r["pay_method"] == "온통대전" and not r["is_good_price"]),
                 date_dining=s(lambda r: r["group"] == "데이트 외식"),
+                delivery=s(lambda r: r["group"] == "배달"), delivery_count=sum(r["group"] == "배달" for r in rs),
+                delivery_missed=sum(r["cashback_missed"] for r in rs if r["group"] == "배달"),
+                delivery_received=sum(r["cashback_received"] for r in rs if r["group"] == "배달"),
                 nonmerchant_spent=s(lambda r: not r["is_onton_merchant"]),
                 card_at_merchant=s(lambda r: r["is_onton_merchant"] and r["pay_method"] == "신용카드"),
                 cashback_received=sum(r["cashback_received"] for r in rs),
@@ -240,12 +290,14 @@ def month(ym):
 summary = dict(
     person="한결 (가상 인물, 27세, 도마동 자취, 둔산동 오라클빌딩 근무, 여자친구 있음)",
     real_data="가맹점 56곳은 Supabase public.merchants 실제 행 (merchant_id = 표 id). 비가맹점 4곳은 실제 매장 (nonmerchants.csv, store_ref)",
-    dec_rule="12월: 가맹점 결제는 모두 온통대전, 일반 카드는 비가맹점에서만",
+    dec_rule="12월: 가맹점 결제는 모두 온통대전(땡겨요 배달 포함), 일반 카드는 비가맹점에서만",
+    delivery="7~11월 배달의민족(일반 카드), 12월 땡겨요(온통대전, 10만 원 이내). 땡겨요 캐시백 7%로 계산 (확인 필요)",
     synthetic="결제 날짜·시간·금액은 만든 값",
     rules={"7~8월": "캐시백 중단", "9월": "한도 30만, 15%",
            "10월": "한도 30만(20일부터 50만), 일반 10%(29일부터 15%), 착한가격 15%",
            "11월": "한도 70만, 일반 15%(16일부터 13%), 착한가격 15%",
            "12월": "한도 70만, 일반 13%, 착한가격 15%",
+           "땡겨요 배달": "7% (팀이 땡겨요 앱에서 본 '대전 최대 7%', 확인 필요)",
            "basis": "온통대전 앱 온통광장 공지사항 (ontong/chatbot/캐시백_규정_공식공지.md)"},
     months={f"2026-{m:02d}": month(f"2026-{m:02d}") for m in range(7, 13)})
 (OUT / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
