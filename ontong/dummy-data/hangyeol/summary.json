@@ -1,91 +1,41 @@
 {
-  "person": "한결 (27세 학원 신입 직원, 도마동 자취, 둔산동 오라클빌딩 근무, 버스 출퇴근) - 가상 인물",
-  "assumptions": {
+  "person": "한결 (가상 인물, 27세, 도마동 자취, 둔산동 오라클빌딩 근무)",
+  "real_data": "가게 38곳은 Supabase public.merchants 실제 행 (merchant_id = 표 id, 2026-12-11 조회)",
+  "synthetic": "결제 날짜·시간·금액은 만든 값 (가상 인물의 결제 내역)",
+  "rules": {
     "general_rate": 0.13,
     "good_price_rate": 0.15,
-    "welfare_rate": 0.16,
     "monthly_limit": 700000,
     "basis": "2026년 11~12월 대전시 발표"
   },
   "months": {
     "2026-11": {
+      "tx_count": 85,
       "total_spent": 700000,
-      "onton_paid": 0,
-      "card_at_onton_merchant": 500000,
+      "good_price_spent": 245000,
       "cashback_received": 0,
-      "cashback_missed": 65000,
-      "big_mart": 108000,
-      "by_category": {
-        "식사": 308300,
-        "장보기": 205700,
-        "카페·디저트": 114600,
-        "문화·여가": 71400
-      },
-      "tx_count": 78
+      "cashback_missed": 95900,
+      "by_group": {
+        "식사": 400500,
+        "장보기": 178000,
+        "카페": 97500,
+        "미용": 15500,
+        "세탁": 8500
+      }
     },
     "2026-12": {
+      "tx_count": 88,
       "total_spent": 700000,
-      "onton_paid": 700000,
-      "card_at_onton_merchant": 0,
-      "cashback_received": 105000,
+      "good_price_spent": 482500,
+      "cashback_received": 100650,
       "cashback_missed": 0,
-      "big_mart": 0,
-      "by_category": {
-        "식사": 382800,
-        "장보기": 148100,
-        "카페·디저트": 141100,
-        "뷰티·생활": 28000
-      },
-      "tx_count": 99
+      "by_group": {
+        "식사": 394000,
+        "장보기": 196500,
+        "카페": 85000,
+        "미용": 13500,
+        "세탁": 11000
+      }
     }
-  },
-  "checkpoints": {
-    "1_nov_missed": 65000,
-    "1_nov_onton_merchant_spent": 500000,
-    "2_lastweek_shops": "12곳 중 8곳 가맹점",
-    "2_cum_by_1207": 21000,
-    "3_nov_big_mart": 108000,
-    "3_cum_by_1220": 63000,
-    "4_spent_by_1220": 420000,
-    "4_dec_good_price_paid": 700000,
-    "4_dec_general_paid": 0,
-    "3_cafe_habit": {
-      "merchant": "프랜차이즈 카페 둔산점",
-      "visits": 10,
-      "spent": 55000,
-      "nearby_onton": [
-        {
-          "name": "둔산 착한다방",
-          "meters": 149,
-          "walk_min": 3,
-          "good_price": true,
-          "rate": 0.15,
-          "avg_price": 2500,
-          "same_visits_cost": 25000,
-          "same_visits_cashback": 3750
-        },
-        {
-          "name": "둔산 테이크아웃커피",
-          "meters": 63,
-          "walk_min": 1,
-          "good_price": false,
-          "rate": 0.13,
-          "avg_price": 3500,
-          "same_visits_cost": 35000,
-          "same_visits_cashback": 4550
-        },
-        {
-          "name": "둔산 로스터리 하루",
-          "meters": 340,
-          "walk_min": 7,
-          "good_price": false,
-          "rate": 0.13,
-          "avg_price": 5000,
-          "same_visits_cost": 50000,
-          "same_visits_cashback": 6500
-        }
-      ]
-    },
-    "4_dec_cashback": 105000
   }
 }
