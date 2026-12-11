@@ -150,9 +150,9 @@
       }
     },
     "2026-12": {
-      "tx_count": 83,
-      "total_spent": 946000,
-      "card_spent": 246000,
+      "tx_count": 78,
+      "total_spent": 900000,
+      "card_spent": 200000,
       "ontong_spent": 700000,
       "ontong_good_price": 350000,
       "ontong_general": 350000,
@@ -161,20 +161,20 @@
       "delivery_count": 4,
       "delivery_missed": 0,
       "delivery_received": 6055,
-      "nonmerchant_spent": 246000,
+      "nonmerchant_spent": 200000,
       "card_at_merchant": 0,
       "cashback_received": 92810,
       "cashback_missed": 0,
       "by_group": {
-        "식사": 330500,
+        "식사": 284500,
         "데이트 외식": 122500,
         "카페": 109000,
-        "장보기": 106000,
+        "장보기": 106500,
         "쇼핑": 89000,
         "배달": 86500,
         "영화": 64000,
         "세탁": 23000,
-        "미용": 15500
+        "미용": 15000
       }
     }
   }

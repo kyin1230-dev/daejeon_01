@@ -1,7 +1,7 @@
 -- Supabase 표 public.hangyeol_transactions (2026-12-11)
 -- 마이그레이션: create_hangyeol_transactions → hangyeol_transactions_add_nonmerchants
 -- 마이그레이션 추가: hangyeol_transactions_add_order_app (배달 앱 칸)
--- 데이터: transactions.csv 584줄. 가맹점은 merchant_id(public.merchants.id), 비가맹점은 store_ref(N01~N04, nonmerchants.csv)
+-- 데이터: transactions.csv 579줄. 가맹점은 merchant_id(public.merchants.id), 비가맹점은 store_ref(N01~N04, nonmerchants.csv)
 create table public.hangyeol_transactions (
   tx_id text primary key,
   approved_at timestamptz not null,

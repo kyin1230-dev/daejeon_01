@@ -172,7 +172,10 @@ def nonmerchant_plan(y, m):
     tx = []
     sb = R2.sample(wk, 8 if m < 12 else 2) if m < 12 else [d for d in wk if d.day < 8][:2]
     for d in sb: tx.append((at2(d, 13, 14), "N01", R2.randrange(5000, 6501, 500)))
-    for d in R2.sample([d for d in days if d.weekday() == 6], 2): tx.append((at2(d, 15, 18), "N02", R2.randrange(25000, 60001, 500)))
+    for d in R2.sample([d for d in days if d.weekday() == 6], 2):
+        t, amt = at2(d, 15, 18), R2.randrange(25000, 60001, 500)   # 난수는 그대로 뽑아 다른 결제 숫자를 유지
+        if m == 12 and d.day >= 8: continue   # 12/8 챗봇 안내 뒤로는 이마트 대신 도마큰시장에서 장을 봄
+        tx.append((t, "N02", amt))
     for d in R2.sample(sat, 1 if m < 12 else 2): tx.append((at2(d, 20, 22), "N03", R2.choice([28000, 30000, 32000])))
     if m == 12: tx.append((at2(date(y, 12, 19), 14, 17), "N04", 89000))
     return tx
@@ -184,6 +187,10 @@ def dec_date_onton(y):
         mid = R2.choice([x for x in pick("둔산 타임월드 주변", "데이트 외식") if M[x]["sub_type"] == sub])
         tx.append((at2(d, 18, 20), mid, R2.randrange(55000, 70001, 500)))
     return tx
+
+def dec_market(y):
+    """12/8 챗봇 안내 뒤 주말 장보기: 이마트 대신 도마큰시장 반찬가게(가맹점 13%)에서 온통대전으로 (한도 70만 원 안)."""
+    return [(datetime(y, 12, 13, 11, 30), "59605", 24000), (datetime(y, 12, 20, 11, 20), "59605", 22000)]
 
 R3 = random.Random(1225)   # 배달 결제 전용 (다른 결제 숫자가 바뀌지 않게 따로 뽑음)
 DELIV = [k for k, r in M.items() if r["group"] == "배달"]
@@ -215,7 +222,8 @@ out = []; n = 0
 for m in range(7, 13):
     dd = dec_date_onton(2026) if m == 12 else []
     dv = delivery_plan(2026, m) if m == 12 else []
-    life = life_plan(2026, m, LIFE - sum(a for *_, a in dd) - sum(a for *_, a in dv)) if m == 12 else life_plan(2026, m)
+    mk = dec_market(2026) if m == 12 else []
+    life = life_plan(2026, m, LIFE - sum(a for *_, a in dd) - sum(a for *_, a in dv) - sum(a for *_, a in mk)) if m == 12 else life_plan(2026, m)
     if m == 12: ONTONG[12] = sum(a for *_, a in life)
     # 온통대전 결제 표시: 10월은 20일 이후부터, 11월은 1일부터 충전액이 바닥날 때까지
     on = set(); left = ONTONG.get(m, 0)
@@ -229,7 +237,7 @@ for m in range(7, 13):
         life[last][2] += left; life[card][2] -= left
     rows = [(t, mid, a, "온통대전" if i in on else "신용카드") for i, (t, mid, a) in enumerate(life)]
     if m < 12: rows += [(t, mid, a, "신용카드") for t, mid, a in date_plan(2026, m)]
-    rows += [(t, mid, a, "온통대전") for t, mid, a in dd]
+    rows += [(t, mid, a, "온통대전") for t, mid, a in dd + mk]
     busy = {t.date() for t, mid, a, _ in rows if t.hour >= 18 and M[mid]["group"] in ("식사", "데이트 외식")}
     if m < 12: dv = delivery_plan(2026, m, busy)
     else:   # 12월: 정한 금액은 그대로, 날짜만 그 주에 밖에서 저녁을 안 먹은 날로 옮김
