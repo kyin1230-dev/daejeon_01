@@ -78,11 +78,22 @@ def month_plan(y, m, dec):
     # 한 달 합계를 70만 원에 맞춤: 넘치면 마지막 결제부터 빼고, 모자라면 평일 저녁 집 근처 식사를 더함
     while sum(a for *_, a in tx) > MONTH_TOTAL: tx.pop()
     gap = MONTH_TOTAL - sum(a for *_, a in tx)
-    wds = [d for d in days if d.weekday() < 5]
+    # 저녁은 하루 한 번까지: 아직 저녁 결제가 없는 날에만 더함 (없으면 점심 13시대에 더함)
+    def has_meal(d, h1, h2):
+        return any(t.date() == d and h1 <= t.hour < h2 and M[m]["group"] == "식사" for t, m, _ in tx)
+    free = [d for d in days if not has_meal(d, 18, 22)]
+    random.shuffle(free)
+    # 저녁 자리가 다 차면 퇴근길 시장 장보기를 더함 (장보기도 하루 한 번까지)
+    def has_shop(d):
+        return any(t.date() == d and M[m]["group"] == "장보기" for t, m, _ in tx)
     while gap > 0:
-        mid = random.choice(pick("집 근처", "식사")); a = amount(mid)
+        if free:
+            mid = random.choice(pick("집 근처", "식사")); d = free.pop(); t = at(d, 19, 21)
+        else:
+            mid = random.choice(pick("집 근처", "장보기")); d = random.choice([d for d in days if not has_shop(d)]); t = at(d, 18, 19)
+        a = amount(mid)
         if gap - a < 6000: a = gap
-        tx.append((at(random.choice(wds), 19, 21), mid, a)); gap -= a
+        tx.append((t, mid, a)); gap -= a
     return sorted(tx)
 
 rows = month_plan(2026, 11, False) + month_plan(2026, 12, True)

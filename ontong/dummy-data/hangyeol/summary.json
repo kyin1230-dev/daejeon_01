@@ -10,31 +10,31 @@
   },
   "months": {
     "2026-11": {
-      "tx_count": 91,
+      "tx_count": 85,
       "total_spent": 700000,
-      "good_price_spent": 344000,
+      "good_price_spent": 245000,
       "cashback_received": 0,
-      "cashback_missed": 97880,
+      "cashback_missed": 95900,
       "by_group": {
-        "식사": 499500,
+        "식사": 400500,
+        "장보기": 178000,
         "카페": 97500,
-        "장보기": 79000,
         "미용": 15500,
         "세탁": 8500
       }
     },
     "2026-12": {
-      "tx_count": 103,
+      "tx_count": 88,
       "total_spent": 700000,
-      "good_price_spent": 651000,
-      "cashback_received": 104020,
+      "good_price_spent": 482500,
+      "cashback_received": 100650,
       "cashback_missed": 0,
       "by_group": {
-        "식사": 567500,
-        "카페": 83500,
-        "장보기": 28000,
+        "식사": 394000,
+        "장보기": 196500,
+        "카페": 85000,
         "미용": 13500,
-        "세탁": 7500
+        "세탁": 11000
       }
     }
   }
