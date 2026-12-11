@@ -111,3 +111,11 @@
 2 N B X N P f Y F
 6 W G R Y 0 fc Y S
 2 N W X Y M fj Y F
+2 M G E Y S fc Y S
+2 J C R N 0 fc N N
+5 W F R Y M fj P S
+5 W F R Y M f Y F
+2 W F E N 0 fj N S
+6 N B X Y 0 fj N N
+6 N A X Y 0 fm Y S
+2 N B X N 0 fc Y S
