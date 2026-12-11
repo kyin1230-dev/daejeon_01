@@ -1,20 +1,22 @@
-"""챙겼슈? 더미 결제 데이터: 한결의 두 달 (2026-11, 2026-12).
+"""챙겼슈? 더미 결제 데이터: 한결의 6개월 (2026-07 ~ 2026-12).
 
 무엇이 실제이고 무엇이 만든 값인가
-- 실제: 가게. merchants.csv 의 38곳은 모두 팀 Supabase `public.merchants` 표(온통대전 가맹점 공공데이터,
-  83,356곳)에 있는 가게이고, merchant_id 는 그 표의 id. 이름·주소·좌표·착한가격업소 여부(is_good_price)·
-  프랜차이즈 여부도 표 값 그대로 (2026-12-11 조회).
-- 실제: 위치 기준점. 회사 = 대전 서구 대덕대로182 오라클빌딩 (표에 있는 같은 건물 가게 좌표),
-  집 기준점 = 도마큰시장 (표의 '도마큰시장협동조합' 좌표). m_from_* 는 이 두 점에서 직선거리(m).
-- 만든 값: 결제 내역(날짜·시간·금액). 한결은 가상 인물이라 실제 결제 내역은 있을 수 없음.
-  금액은 업종별 가격대를 가정한 값이며 실제 메뉴 가격이 아님 (확인 필요).
-- 캐시백 규정: 일반 13%, 착한가격업소 15%, 월 한도 70만 원 (2026년 11~12월 대전시 발표, 팀 자료 기준).
+- 실제: 가게. merchants.csv 의 56곳은 모두 팀 Supabase `public.merchants` 표(온통대전 가맹점 공공데이터)에
+  있는 가게이고 merchant_id 는 그 표의 id. 이름·주소·좌표·착한가격업소·프랜차이즈 여부는 표 값 그대로.
+- 실제: 위치 기준점. 회사 = 대전 서구 대덕대로182 오라클빌딩, 집 = 도마큰시장 (둘 다 표의 좌표).
+- 실제(보도 기준): 월별 캐시백 규정 (RULES 아래 출처). 기사마다 설명이 조금 달라 '확인 필요'.
+- 만든 값: 결제 날짜·시간·금액. 한결은 가상 인물이라 실제 결제 내역은 있을 수 없음.
 
-이야기
-- 11월: 온통대전을 몰라서 모두 신용카드 -> 가맹점에서 썼는데도 캐시백 0원 (놓친 캐시백 계산).
-- 12월: 챙겼슈?를 쓰고 온통대전으로 결제, 점심·커피·저녁·미용을 착한가격업소로 옮김.
-  표에서 집·회사 근처 반찬가게·정육점·세탁소 중 착한가격업소는 없어서 이 업종은 13%.
-- 참고: 표의 모든 가게가 온통대전 가맹점이라 '비가맹점' 결제는 이 데이터에 없음.
+한결 (27세, 도마동 자취, 둔산동 오라클빌딩 학원 근무, 여자친구 있음)
+- 결제 수단 2개를 앱에 연동: 일반 신용카드 + 온통대전(대전사랑카드).
+- 매달 동네 생활비 70만 원 + 여자친구와 데이트 외식(둔산 타임월드 주변 중식·일식·양식, 늘 일반 카드).
+- 7~9월: 일반 카드만 사용.
+- 10월: 온통대전 발급. 10월 말에 5만 원만 써 봄.
+- 11월: 25만 원 충전해서 쓰고 재충전을 안 함 (한도 70만 원 중 45만 원을 일반 카드로 씀).
+- 12월: 챙겼슈? 사용. 동네 생활비 70만 원을 모두 온통대전으로
+  (일반 가맹점 35만 원 x 13% + 착한가격업소 35만 원 x 15% = 98,000원, 한도까지 다 받음).
+- cashback_missed: 일반 카드로 낸 가맹점 결제를 온통대전으로 냈다면 받았을 캐시백 (그달 한도 안에서).
+
 실행: python3 make_hangyeol.py
 """
 import csv, json, random
@@ -24,9 +26,21 @@ from pathlib import Path
 
 random.seed(1211)
 OUT = Path(__file__).parent
-RATE = {0: 0.13, 1: 0.15}
-LIMIT = 700_000
-MONTH_TOTAL = 700_000   # 한결의 한 달 동네 생활비 (persona/한결.md)
+LIFE = 700_000                       # 한 달 동네 생활비
+ONTONG = {10: 50_000, 11: 250_000, 12: 700_000}   # 달마다 온통대전으로 쓴 돈
+DEC_GOOD = 350_000                   # 12월 착한가격업소 사용액 (나머지 35만 원은 일반 가맹점)
+
+# 월별 캐시백 규정 (2026년 대전시 발표 보도 기준, 확인 필요)
+# - 7~8월: 재정 부족으로 캐시백 중단 (세계일보 2026-08-27)
+# - 9월: 온통대전 2.0, 월 한도 30만 원, 15% (추석 특별) (세계일보 2026-08-27, 뉴스엔톡)
+# - 10월: 기본 10%, 착한가격업소 15%. 한도 30만 원, 10/20부터 50만 원 (뉴스프리존, 파이낸셜뉴스 2026-10-19)
+# - 11~12월: 한도 70만 원, 일반 13%, 착한가격업소 15% (파이낸셜뉴스 2026-10-19, 주간한국)
+def rule(t):
+    m = t.month
+    if m in (7, 8): return None
+    if m == 9: return dict(limit=300_000, general=0.15, good=0.15)
+    if m == 10: return dict(limit=500_000 if t.day >= 20 else 300_000, general=0.10, good=0.15)
+    return dict(limit=700_000, general=0.13, good=0.15)
 
 M = {r["merchant_id"]: r for r in csv.DictReader(open(OUT / "merchants.csv", encoding="utf-8-sig"))}
 for r in M.values():
@@ -34,82 +48,138 @@ for r in M.values():
 
 def pick(area, group, good=None, franchise=None):
     c = [k for k, r in M.items() if r["area"] == area and r["group"] == group
-         and (good is None or r["is_good_price"] == good)
-         and (franchise is None or r["is_franchise"] == franchise)]
+         and (good is None or r["is_good_price"] == good) and (franchise is None or r["is_franchise"] == franchise)]
     assert c, (area, group, good, franchise)
     return c
 
-# 업종별 1회 결제 금액 범위 (가정값, 원)
-PRICE = {"식사": (7000, 11000), "카페": (2000, 5500), "장보기": (8000, 25000), "세탁": (6000, 12000), "미용": (12000, 18000)}
+# 업종별 1회 결제 금액 범위 (가정값, 원). 데이트 외식은 2인 기준
+PRICE = {"식사": (7000, 11000), "카페": (2000, 5500), "장보기": (8000, 25000), "세탁": (6000, 12000),
+         "미용": (12000, 18000), "데이트 외식": (45000, 95000)}
 def amount(mid):
-    lo, hi = PRICE[M[mid]["group"]]
-    if M[mid]["group"] == "카페" and M[mid]["is_franchise"]: lo, hi = 4500, 6000
-    if M[mid]["group"] == "식사" and M[mid]["is_good_price"]: lo, hi = 6000, 9000
+    r = M[mid]; lo, hi = PRICE[r["group"]]
+    if r["group"] == "카페" and r["is_franchise"]: lo, hi = 4500, 6000
+    if r["group"] == "식사" and r["is_good_price"]: lo, hi = 6000, 9000
     return random.randrange(lo, hi + 1, 500)
 
 def at(d, h1, h2):
     return datetime(d.year, d.month, d.day, random.randint(h1, h2 - 1), random.randrange(0, 60, 5))
 
-def month_plan(y, m, dec):
-    days = [date(y, m, 1) + timedelta(i) for i in range(31) if (date(y, m, 1) + timedelta(i)).month == m]
-    tx = []
+def month_days(y, m):
+    d0 = date(y, m, 1)
+    return [d0 + timedelta(i) for i in range(31) if (d0 + timedelta(i)).month == m]
+
+def life_plan(y, m):
+    """동네 생활비 70만 원. 12월만 착한가격업소로 옮겨 감."""
+    dec = m == 12
+    days = month_days(y, m); tx = []
     for d in days:
-        wd = d.weekday() < 5
-        if wd:
-            # 출근길 커피: 11월 = 회사 건물·앞 프랜차이즈 카페, 12월 = 착한가격 카페
+        if d.weekday() < 5:
             if random.random() < .8:
-                c = pick("회사 근처", "카페", good=1) if dec else pick("회사 근처", "카페", good=0)
-                tx.append((at(d, 8, 9), random.choice(c)))
-            # 점심: 11월 = 회사 바로 앞 일반 식당, 12월 = 착한가격 식당
+                tx.append((at(d, 8, 9), random.choice(pick("회사 근처", "카페", good=1) if dec and random.random() < .7 else pick("회사 근처", "카페", good=0))))
             if random.random() < .85:
-                c = pick("회사 근처", "식사", good=1) if dec else pick("회사 근처", "식사", good=0)
-                tx.append((at(d, 12, 13), random.choice(c)))
-            if random.random() < .5:
+                tx.append((at(d, 12, 13), random.choice(pick("회사 근처", "식사", good=1) if dec and random.random() < .6 else pick("회사 근처", "식사", good=0))))
+            if d.weekday() < 4 and random.random() < .45:
                 tx.append((at(d, 19, 21), random.choice(pick("집 근처", "식사"))))
         else:
             if random.random() < .6: tx.append((at(d, 11, 13), random.choice(pick("집 근처", "장보기"))))
-            if random.random() < .5: tx.append((at(d, 18, 20), random.choice(pick("집 근처", "식사"))))
-            if random.random() < .4:
-                c = pick("집 근처", "카페", franchise=0) if dec else pick("집 근처", "카페")
-                tx.append((at(d, 14, 17), random.choice(c)))
+            if random.random() < .4: tx.append((at(d, 14, 17), random.choice(pick("집 근처", "카페"))))
             if random.random() < .35: tx.append((at(d, 10, 12), random.choice(pick("집 근처", "세탁"))))
     tx.append((at(days[13], 10, 12), random.choice(pick("집 근처", "미용"))))
     tx = sorted((t, mid, amount(mid)) for t, mid in tx)
-    # 한 달 합계를 70만 원에 맞춤: 넘치면 마지막 결제부터 빼고, 모자라면 평일 저녁 집 근처 식사를 더함
-    while sum(a for *_, a in tx) > MONTH_TOTAL: tx.pop()
-    gap = MONTH_TOTAL - sum(a for *_, a in tx)
-    # 저녁은 하루 한 번까지: 아직 저녁 결제가 없는 날에만 더함 (없으면 점심 13시대에 더함)
-    def has_meal(d, h1, h2):
-        return any(t.date() == d and h1 <= t.hour < h2 and M[m]["group"] == "식사" for t, m, _ in tx)
-    free = [d for d in days if not has_meal(d, 18, 22)]
-    random.shuffle(free)
-    # 저녁 자리가 다 차면 퇴근길 시장 장보기를 더함 (장보기도 하루 한 번까지)
-    def has_shop(d):
-        return any(t.date() == d and M[m]["group"] == "장보기" for t, m, _ in tx)
+    while sum(a for *_, a in tx) > LIFE: tx.pop()
+    gap = LIFE - sum(a for *_, a in tx)
+    # 모자라면 퇴근길 시장 장보기 (하루 한 번까지)
+    def has_shop(d): return any(t.date() == d and M[x]["group"] == "장보기" for t, x, _ in tx)
+    # 12월은 장보기 대신 착한가격 저녁 식사로 채움 (저녁도 하루 한 번까지)
+    def has_dinner(d): return any(t.date() == d and t.hour >= 18 and M[x]["group"] == "식사" for t, x, _ in tx)
     while gap > 0:
-        if free:
-            mid = random.choice(pick("집 근처", "식사")); d = free.pop(); t = at(d, 19, 21)
+        free = [d for d in days if not has_dinner(d)]
+        if dec and free:
+            mid = random.choice(pick("집 근처", "식사", good=1)); d = random.choice(free); t = at(d, 19, 21)
         else:
-            mid = random.choice(pick("집 근처", "장보기")); d = random.choice([d for d in days if not has_shop(d)]); t = at(d, 18, 19)
+            mid = random.choice(pick("집 근처", "장보기")); d = random.choice([d for d in days if d.weekday() < 5 and not has_shop(d)]); t = at(d, 18, 19)
         a = amount(mid)
         if gap - a < 6000: a = gap
         tx.append((t, mid, a)); gap -= a
-    return sorted(tx)
+    tx = sorted(tx)
+    if dec: tx = balance_dec(tx)
+    return tx
 
-rows = month_plan(2026, 11, False) + month_plan(2026, 12, True)
-used = defaultdict(int); out = []
-for i, (t, mid, a) in enumerate(rows, 1):
-    r = M[mid]; ym = t.strftime("%Y-%m"); dec = ym == "2026-12"
-    rate = RATE[r["is_good_price"]]
-    got = missed = over = 0
-    if dec:
-        base = min(a, max(0, LIMIT - used[ym])); got = round(base * rate); over = int(base < a); used[ym] += a
-    else:
-        missed = round(a * rate)
-    out.append(dict(tx_id=f"H{i:04d}", approved_at=t.strftime("%Y-%m-%d %H:%M"), merchant_id=mid,
-        merchant_name=r["merchant_name"], group=r["group"], area=r["area"], amount=a,
-        pay_method="온통대전" if dec else "신용카드", is_good_price=r["is_good_price"], cashback_rate=rate,
-        cashback_received=got, cashback_missed=missed, over_limit=over))
+def balance_dec(tx):
+    """12월: 착한가격업소 35만 원 / 일반 가맹점 35만 원이 되도록 같은 업종·지역 가게를 바꿈."""
+    tx = [list(x) for x in tx]
+    good = lambda: sum(a for _, m, a in tx if M[m]["is_good_price"])
+    def alt(i, want_good):
+        r = M[tx[i][1]]
+        return [k for k, x in M.items() if x["area"] == r["area"] and x["group"] == r["group"] and x["is_good_price"] == want_good]
+    for _ in range(500):
+        diff = DEC_GOOD - good()
+        if abs(diff) < 3000: break
+        want = 1 if diff > 0 else 0
+        idx = [i for i, (_, m, a) in enumerate(tx) if M[m]["is_good_price"] != want and alt(i, want) and abs(abs(diff) - a) < abs(diff)]
+        if not idx: break
+        i = min(idx, key=lambda i: abs(abs(diff) - tx[i][2])); tx[i][1] = random.choice(alt(i, want))
+    d = DEC_GOOD - good()   # 남은 차이(몇천 원)는 장보기 금액을 옮겨 맞춤 (총액 70만 원 유지)
+    gi = max((i for i, (_, m, _) in enumerate(tx) if M[m]["is_good_price"]), key=lambda i: tx[i][2])
+    ni = max((i for i, (_, m, _) in enumerate(tx) if not M[m]["is_good_price"]), key=lambda i: tx[i][2])
+    assert abs(d) < 5000, d
+    tx[gi][2] += d; tx[ni][2] -= d
+    assert good() == DEC_GOOD and sum(a for *_, a in tx) == LIFE
+    return [tuple(x) for x in sorted(tx)]
+
+def date_plan(y, m):
+    """여자친구와 데이트 외식: 주 1~2번 금·토 저녁, 중식·일식·양식 번갈아, 한 달 35만 원 안팎. 항상 일반 카드."""
+    tx = []; kinds = ["중식", "일식", "양식"]; k = random.randrange(3)
+    for d in month_days(y, m):
+        if sum(a for *_, a in tx) >= 350_000: break   # 데이트 외식은 한 달 35만 원 안팎
+        if (d.weekday() == 5 and random.random() < .85) or (d.weekday() == 4 and random.random() < .3):
+            sub = kinds[k % 3]; k += 1
+            mid = random.choice([x for x in pick("둔산 타임월드 주변", "데이트 외식") if M[x]["sub_type"] == sub])
+            tx.append((at(d, 18, 20), mid, amount(mid)))
+    # 30만 원이 안 되면 데이트가 없던 금·일 저녁에 더함 (한 달 총지출 100만 원 이상)
+    rest = [d for d in month_days(y, m) if d.weekday() in (4, 6) and all(t.date() != d for t, *_ in tx)]
+    random.shuffle(rest)
+    while sum(a for *_, a in tx) < 300_000 and rest:
+        sub = kinds[k % 3]; k += 1
+        mid = random.choice([x for x in pick("둔산 타임월드 주변", "데이트 외식") if M[x]["sub_type"] == sub])
+        tx.append((at(rest.pop(), 18, 20), mid, amount(mid)))
+    return tx
+
+STAGE = {7: "1_일반카드만", 8: "1_일반카드만", 9: "1_일반카드만", 10: "2_온통대전_발급", 11: "3_잘_못_씀", 12: "4_챙겼슈_사용"}
+out = []; n = 0
+for m in range(7, 13):
+    life = life_plan(2026, m)
+    # 온통대전 결제 표시: 10월은 20일 이후부터, 11월은 1일부터 충전액이 바닥날 때까지
+    on = set(); left = ONTONG.get(m, 0)
+    start = date(2026, 10, 20) if m == 10 else date(2026, m, 1)
+    life = [list(x) for x in life]
+    for i, (t, mid, a) in enumerate(life):
+        if t.date() < start or a > left: continue
+        on.add(i); left -= a
+    if left:   # 충전 잔액 몇천 원은 마지막 온통대전 결제에 더하고, 같은 금액을 카드 결제에서 뺌 (총액 유지)
+        last = max(on); card = max((i for i in range(len(life)) if i not in on), key=lambda i: life[i][2])
+        life[last][2] += left; life[card][2] -= left
+    rows = [(t, mid, a, "온통대전" if i in on else "신용카드") for i, (t, mid, a) in enumerate(life)]
+    rows += [(t, mid, a, "신용카드") for t, mid, a in date_plan(2026, m)]
+    used = 0
+    # 한도는 온통대전 결제가 먼저 차지하고, 남은 한도 안에서 카드 결제의 '놓친 캐시백'을 계산
+    for t, mid, a, pay in sorted(rows, key=lambda x: (x[3] != "온통대전", x[0])):
+        r = M[mid]; rl = rule(t); n += 1
+        rate = 0 if rl is None else (rl["good"] if r["is_good_price"] else rl["general"])
+        got = missed = 0
+        if rl:
+            room = max(0, rl["limit"] - used)
+            base = min(a, room)
+            if pay == "온통대전": got = round(base * rate)
+            else: missed = round(base * rate)
+            used += base
+        out.append(dict(tx_id=f"H{n:04d}", approved_at=t.strftime("%Y-%m-%d %H:%M"), stage=STAGE[m],
+            merchant_id=mid, merchant_name=r["merchant_name"], group=r["group"], sub_type=r["sub_type"], area=r["area"],
+            amount=a, pay_method=pay, is_good_price=r["is_good_price"], cashback_rate=rate,
+            cashback_received=got, cashback_missed=missed))
+
+out.sort(key=lambda r: r["approved_at"])
+for i, r in enumerate(out, 1): r["tx_id"] = f"H{i:04d}"
 
 with open(OUT / "transactions.csv", "w", newline="", encoding="utf-8-sig") as f:
     w = csv.DictWriter(f, fieldnames=list(out[0])); w.writeheader(); w.writerows(out)
@@ -118,16 +188,21 @@ def month(ym):
     rs = [r for r in out if r["approved_at"].startswith(ym)]
     g = defaultdict(int)
     for r in rs: g[r["group"]] += r["amount"]
-    return dict(tx_count=len(rs), total_spent=sum(r["amount"] for r in rs),
-                good_price_spent=sum(r["amount"] for r in rs if r["is_good_price"]),
+    s = lambda f: sum(r["amount"] for r in rs if f(r))
+    return dict(tx_count=len(rs), total_spent=s(lambda r: 1),
+                card_spent=s(lambda r: r["pay_method"] == "신용카드"), ontong_spent=s(lambda r: r["pay_method"] == "온통대전"),
+                ontong_good_price=s(lambda r: r["pay_method"] == "온통대전" and r["is_good_price"]),
+                ontong_general=s(lambda r: r["pay_method"] == "온통대전" and not r["is_good_price"]),
+                date_dining=s(lambda r: r["group"] == "데이트 외식"),
                 cashback_received=sum(r["cashback_received"] for r in rs),
                 cashback_missed=sum(r["cashback_missed"] for r in rs),
                 by_group=dict(sorted(g.items(), key=lambda x: -x[1])))
 summary = dict(
-    person="한결 (가상 인물, 27세, 도마동 자취, 둔산동 오라클빌딩 근무)",
-    real_data="가게 38곳은 Supabase public.merchants 실제 행 (merchant_id = 표 id, 2026-12-11 조회)",
-    synthetic="결제 날짜·시간·금액은 만든 값 (가상 인물의 결제 내역)",
-    rules=dict(general_rate=0.13, good_price_rate=0.15, monthly_limit=LIMIT, basis="2026년 11~12월 대전시 발표"),
-    months={ym: month(ym) for ym in ("2026-11", "2026-12")})
+    person="한결 (가상 인물, 27세, 도마동 자취, 둔산동 오라클빌딩 근무, 여자친구 있음)",
+    real_data="가게 56곳은 Supabase public.merchants 실제 행 (merchant_id = 표 id)",
+    synthetic="결제 날짜·시간·금액은 만든 값",
+    rules={"7~8월": "캐시백 중단", "9월": "한도 30만, 15%", "10월": "한도 30만(20일부터 50만), 일반 10%, 착한가격 15%",
+           "11~12월": "한도 70만, 일반 13%, 착한가격 15%", "basis": "2026년 대전시 발표 보도 (확인 필요)"},
+    months={f"2026-{m:02d}": month(f"2026-{m:02d}") for m in range(7, 13)})
 (OUT / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
-print(json.dumps(summary["months"], ensure_ascii=False, indent=1))
+for k, v in summary["months"].items(): print(k, {x: v[x] for x in v if x != "by_group"})

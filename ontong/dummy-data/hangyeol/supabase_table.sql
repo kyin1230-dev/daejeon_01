@@ -1,5 +1,5 @@
 -- Supabase에 적용한 표 (2026-12-11, 마이그레이션 create_hangyeol_transactions)
--- 데이터는 transactions.csv 173줄을 그대로 넣음. merchant_id 는 public.merchants.id 와 연결.
+-- 데이터는 transactions.csv 488줄 (2026-07~12)을 그대로 넣음. merchant_id 는 public.merchants.id 와 연결.
 create table public.hangyeol_transactions (
   tx_id text primary key,
   approved_at timestamptz not null,
@@ -13,7 +13,8 @@ create table public.hangyeol_transactions (
   cashback_rate numeric not null,
   cashback_received integer not null default 0,
   cashback_missed integer not null default 0,
-  over_limit boolean not null default false
+  stage text,      -- 1_일반카드만 / 2_온통대전_발급 / 3_잘_못_씀 / 4_챙겼슈_사용
+  sub_type text    -- 업종 세부 (중식·일식·양식 등)
 );
 create index on public.hangyeol_transactions (merchant_id);
 alter table public.hangyeol_transactions enable row level security;
