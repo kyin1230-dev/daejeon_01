@@ -39,10 +39,14 @@ DEC_GOOD = 350_000                   # 12월 착한가격업소 사용액 (나�
 # - 10월: 기본 10%, 착한가격업소 15%. 한도 30만 원, 10/20부터 50만 원 (뉴스프리존, 파이낸셜뉴스 2026-10-19)
 # - 11~12월: 한도 70만 원, 일반 13%, 착한가격업소 15% (파이낸셜뉴스 2026-10-19, 주간한국)
 def rule(t):
-    m = t.month
+    # 온통대전 앱 공지(ontong/chatbot/캐시백_규정_공식공지.md) 기준. 복지대상자 아님.
+    m, d = t.month, t.day
     if m in (7, 8): return None
     if m == 9: return dict(limit=300_000, general=0.15, good=0.15)
-    if m == 10: return dict(limit=500_000 if t.day >= 20 else 300_000, general=0.10, good=0.15)
+    if m == 10:
+        if d >= 29: return dict(limit=500_000, general=0.15, good=0.15)  # 페스티벌
+        return dict(limit=500_000 if d >= 20 else 300_000, general=0.10, good=0.15)
+    if m == 11 and d <= 15: return dict(limit=700_000, general=0.15, good=0.15)  # 페스티벌
     return dict(limit=700_000, general=0.13, good=0.15)
 
 M = {r["merchant_id"]: r for r in csv.DictReader(open(OUT / "merchants.csv", encoding="utf-8-sig"))}
@@ -238,8 +242,11 @@ summary = dict(
     real_data="가맹점 56곳은 Supabase public.merchants 실제 행 (merchant_id = 표 id). 비가맹점 4곳은 실제 매장 (nonmerchants.csv, store_ref)",
     dec_rule="12월: 가맹점 결제는 모두 온통대전, 일반 카드는 비가맹점에서만",
     synthetic="결제 날짜·시간·금액은 만든 값",
-    rules={"7~8월": "캐시백 중단", "9월": "한도 30만, 15%", "10월": "한도 30만(20일부터 50만), 일반 10%, 착한가격 15%",
-           "11~12월": "한도 70만, 일반 13%, 착한가격 15%", "basis": "2026년 대전시 발표 보도 (확인 필요)"},
+    rules={"7~8월": "캐시백 중단", "9월": "한도 30만, 15%",
+           "10월": "한도 30만(20일부터 50만), 일반 10%(29일부터 15%), 착한가격 15%",
+           "11월": "한도 70만, 일반 15%(16일부터 13%), 착한가격 15%",
+           "12월": "한도 70만, 일반 13%, 착한가격 15%",
+           "basis": "온통대전 앱 온통광장 공지사항 (ontong/chatbot/캐시백_규정_공식공지.md)"},
     months={f"2026-{m:02d}": month(f"2026-{m:02d}") for m in range(7, 13)})
 (OUT / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
 for k, v in summary["months"].items(): print(k, {x: v[x] for x in v if x != "by_group"})
