@@ -55,7 +55,7 @@
       "spent": 55000,
       "nearby_onton": [
         {
-          "name": "둔산 착한다방",
+          "name": "커피광장",
           "meters": 149,
           "walk_min": 3,
           "good_price": true,
@@ -65,7 +65,7 @@
           "same_visits_cashback": 3750
         },
         {
-          "name": "둔산 테이크아웃커피",
+          "name": "커피부스트",
           "meters": 63,
           "walk_min": 1,
           "good_price": false,
@@ -75,7 +75,7 @@
           "same_visits_cashback": 4550
         },
         {
-          "name": "둔산 로스터리 하루",
+          "name": "피터 커피(PETER COFFEE)",
           "meters": 340,
           "walk_min": 7,
           "good_price": false,
