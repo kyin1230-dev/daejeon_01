@@ -21,4 +21,4 @@
 ## 자주 쓰는 곳
 - 팀 진행 가이드·일정: `ontong/팀가이드.md`
 - 설치한 스킬: `.claude/skills/README.md`
-- 멘토링 요약: `ontong/mentoring/`, 설문: `ontong/survey/`, 시연 수정 목록: `ontong/demo/`
+- 멘토링 요약: `ontong/mentoring/`, 설문: `ontong/survey/`, 챗봇 기능 명세: `ontong/chatbot/`
