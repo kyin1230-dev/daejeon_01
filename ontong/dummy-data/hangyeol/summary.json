@@ -1,5 +1,5 @@
 {
-  "person": "한결 (27세 신입 직장인, 갈마동 자취, 둔산동 회사) - 가상 인물",
+  "person": "한결 (27세 학원 신입 직원, 도마동 자취, 둔산동 오라클빌딩 근무, 버스 출퇴근) - 가상 인물",
   "assumptions": {
     "general_rate": 0.13,
     "good_price_rate": 0.15,
@@ -65,7 +65,7 @@
           "same_visits_cashback": 3750
         },
         {
-          "name": "회사 1층 카페",
+          "name": "둔산 테이크아웃커피",
           "meters": 63,
           "walk_min": 1,
           "good_price": false,
