@@ -37,7 +37,7 @@
   → 조건을 바꿔 다시 물으면 (예: "둔산동 술집 알려줘") 같은 데이터로 다시 분석
 ```
 
-시연 질문 예시와 기대 답 → [`docs/chatbot/챗봇_기능명세_한결.md`](docs/chatbot/챗봇_기능명세_한결.md)
+챗봇이 어떻게 만들어졌는지 → [`docs/ai-assistant-guide.md`](docs/ai-assistant-guide.md) (박규정 작성)
 
 | 질문 | 챗봇 답 (한결 데이터 기준) |
 |---|---|
