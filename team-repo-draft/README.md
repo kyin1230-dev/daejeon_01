@@ -1,10 +1,38 @@
-# 챙겼슈? · 온통대전 캐시백 AI 비서
+<div align="center">
 
-> K-뉴딜 아카데미 대전 1기 실전 AX 프로젝트 · 데이터·서비스 트랙 2조 (2026.12.07 ~ 12.18)
-> 임수민 · 김영인 · 윤현수 · 박규정
+<img src="docs/images/icon.webp" width="120" alt="챙겼슈? 앱 아이콘">
 
-**내 결제 내역을 보고, 온통대전 캐시백을 어디서 얼마나 더 받을 수 있는지 숫자로 알려 주는 AI 챗봇**이에요.
-핵심 기능은 **AI 챗봇 하나**예요. 소비 분석과 가맹점 추천은 챗봇이 답할 때 쓰는 재료예요.
+<h1>챙겼슈?</h1>
+
+<h3>온통대전 캐시백, AI 비서가 대신 챙겨 줘요</h3>
+
+<p><b>내 결제 내역을 보고, 캐시백을 어디서 얼마나 더 받을 수 있는지 숫자로 알려 주는 AI 챗봇</b></p>
+
+<p>K-뉴딜 아카데미 대전 1기 실전 AX 프로젝트 · 데이터·서비스 트랙 2조 (2026.12.07 ~ 12.18)<br>
+임수민 · 김영인 · 윤현수 · 박규정</p>
+
+<br>
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/images/screen-home.webp" width="190" alt="홈 화면"></td>
+    <td align="center"><img src="docs/images/screen-chat.webp" width="190" alt="AI 비서 첫 화면"></td>
+    <td align="center"><img src="docs/images/screen-answer.webp" width="190" alt="AI 비서 답변"></td>
+    <td align="center"><img src="docs/images/screen-analysis.webp" width="190" alt="소비 분석 화면"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>홈</b><br>이번 달 한도·캐시백</td>
+    <td align="center"><b>AI 비서</b><br>대화로 물어보기</td>
+    <td align="center"><b>AI 답변</b><br>대신 갈 가맹점 추천</td>
+    <td align="center"><b>소비 분석</b><br>달별·업종별 지출</td>
+  </tr>
+</table>
+
+</div>
+
+<br>
+
+> 핵심 기능은 **AI 챗봇 하나**예요. 소비 분석과 가맹점 추천은 챗봇이 답할 때 쓰는 재료예요.
 
 - 최종 기획안: [`docs/ontong-assistant/02_planning_doc.md`](docs/ontong-assistant/02_planning_doc.md) · [PDF](docs/ontong-assistant/ontong_assistant_plan.pdf)
 - 챗봇 안내서: [`docs/ai-assistant-guide.md`](docs/ai-assistant-guide.md)
