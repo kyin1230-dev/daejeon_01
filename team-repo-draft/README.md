@@ -7,7 +7,7 @@
 핵심 기능은 **AI 챗봇 하나**예요. 소비 분석과 가맹점 추천은 챗봇이 답할 때 쓰는 재료예요.
 
 - 발표자료: [`presentation/`](presentation/)
-- 최종 기획안: [`docs/`](docs/) (기획안 파일 확인 필요)
+- 최종 기획안: [`docs/ontong-assistant/02_planning_doc.md`](docs/ontong-assistant/02_planning_doc.md) · [PDF](docs/ontong-assistant/ontong_assistant_plan.pdf)
 
 ---
 
