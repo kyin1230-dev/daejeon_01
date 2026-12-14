@@ -53,29 +53,43 @@
 
 ## 3. 실행 방법
 
-> 최종 코드가 main에 합쳐진 뒤 폴더 이름과 명령을 다시 확인해 주세요 (확인 필요).
-
+### 앱 화면 (`web/`)
 ```bash
-cd app
+cd web
 npm install
-cp .env.example .env.local   # Supabase 주소와 공개 키(publishable key)를 채워요
-npm run dev                  # http://localhost:3000
+cp .env.example .env.local   # Supabase 주소·공개 키(publishable key), 카카오맵 키를 채워요
+npm run dev                  # http://localhost:3000 (휴대폰 화면 크기로 보는 걸 추천)
 ```
+- 로그인 화면 없이 바로 홈이 나와요. 데이터를 읽을 때만 Supabase 익명 로그인을 써요.
+- 화면별 설명은 [`web/README.md`](web/README.md)
 
-- 데이터베이스: Supabase. 표 만드는 SQL은 `supabase/migrations/`, 가맹점 데이터는 `supabase/seed/`
-- AI 챗봇: Supabase Edge Function `assistant` → `supabase/functions/assistant/`
-- **API 키·비밀번호는 저장소에 올리지 않아요.** `.env.local`(커밋 안 함)이나 Supabase Secrets에만 넣어요.
+### AI 챗봇 서버 (`supabase/functions/assistant/`)
+```bash
+supabase secrets set ANTHROPIC_API_KEY=...   # Claude API 키는 터미널에서 Supabase 비밀 설정에만 넣어요
+supabase functions deploy assistant          # 챗봇 서버 올리기
+```
+- 챗봇 지침(스킬)은 [`skills/chaenggyeosyu/`](skills/chaenggyeosyu/), 바꾼 뒤 `node scripts/build-assistant-skill.mjs`
+- 자세한 구조·도구 5개·부르는 법은 [`supabase/functions/assistant/README.md`](supabase/functions/assistant/README.md)
+
+### 데이터베이스
+- 표·계산 함수 SQL: `supabase/migrations/` (번호 순서대로 실행)
+- 가맹점 데이터: `supabase/seed/`, 만드는 스크립트: `scripts/`
+
+> **API 키·비밀번호·토큰은 저장소에 올리지 않아요.** 화면용 값은 `web/.env.local`(커밋 안 함), 서버용 키는 Supabase Secrets에만 넣어요.
 
 ## 4. 폴더
 
-| 폴더 | 내용 |
-|---|---|
-| `app/` | 앱 화면 코드 (Next.js 모바일 웹앱) |
-| `supabase/` | 표 설정, 챗봇 코드, 가맹점 데이터 |
-| `data/survey/` | 설문 응답 코드(개인정보 없음)와 집계 스크립트, 결과 요약 |
-| `data/hangyeol/` | 한결 더미 결제 내역 579건과 만드는 스크립트, 캐시백 규칙표 |
-| `docs/` | 기획안, 페르소나, 챗봇 기능 명세, 캐시백 공지, 멘토링 기록, 테스트, 출처·AI 사용 기록 |
-| `presentation/` | 발표자료, 시연 영상 링크 |
+| 폴더 | 내용 | 주로 만든 사람 |
+|---|---|---|
+| `web/` | 앱 화면 (Next.js 모바일 웹앱): 홈, 소비 분석, AI 비서, 결제 내역, 가맹점 추천·지도, 혜택, 리포트 | 임수민, 박규정 |
+| `supabase/functions/` | AI 챗봇 서버(`assistant`), 캐시백 규칙 주간 감시(`rule-watch`)·승인(`rule-review`) | 박규정 |
+| `supabase/migrations/` | 표 설정, 소비 분석·근처 가맹점·대체 가맹점·캐시백 계산 함수 | 박규정, 윤현수 |
+| `supabase/seed/`, `scripts/` | 공공데이터 가맹점 정리·좌표 변환·업로드 | 윤현수 |
+| `skills/chaenggyeosyu/` | 챗봇이 따르는 지침 (답 형식, 혜택 규칙, 업종, 온통대전 안내) | 박규정 |
+| `data/survey/` | 설문 응답 코드(개인정보 없음), 집계 스크립트, 결과 요약 | 김영인 |
+| `data/hangyeol/` | 한결 더미 결제 내역 579건, 만드는 스크립트, 캐시백 규칙표 | 김영인 |
+| `docs/` | 기획안, 페르소나, 챗봇 기능 명세, 캐시백 공지, 멘토링 기록, 테스트, 출처·AI 사용 기록 | 팀 |
+| `presentation/` | 발표자료, 시연 영상 링크 | 임수민 |
 
 ## 5. 데이터 출처
 
