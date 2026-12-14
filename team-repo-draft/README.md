@@ -46,7 +46,7 @@
 | 남은 기간 최대로 받으려면? | 남은 한도로 계획대로 쓰면 12월 92,810원 |
 
 ### 사람이 검토하는 곳
-- 캐시백 규칙표는 온통대전 공식 공지를 보고 사람이 관리해요. 매주 바뀌었는지 자동으로 확인해요 → [`docs/chatbot/캐시백_규정_공식공지.md`](docs/chatbot/캐시백_규정_공식공지.md)
+- 캐시백 규칙표는 온통대전 공식 공지를 보고 사람이 관리해요. 매주 바뀌었는지 자동으로 확인해요 → [`skills/chaenggyeosyu/benefit-rules.md`](skills/chaenggyeosyu/benefit-rules.md) (공지 캡처: [`docs/chatbot/notice/`](docs/chatbot/notice/))
 - 추천 기준(착한가격업소 먼저, 거리순)은 팀이 정했어요.
 - 확인할 수 없는 질문은 AI가 단정하지 않고 공식 창구로 안내해요.
 - 대화 기록은 7일 뒤 자동으로 지워요.
