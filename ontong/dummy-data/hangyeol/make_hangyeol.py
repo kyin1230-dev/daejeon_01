@@ -4,7 +4,8 @@
 - 실제: 가게. merchants.csv 의 56곳은 모두 팀 Supabase `public.merchants` 표(온통대전 가맹점 공공데이터)에
   있는 가게이고 merchant_id 는 그 표의 id. 이름·주소·좌표·착한가격업소·프랜차이즈 여부는 표 값 그대로.
 - 실제: 위치 기준점. 회사 = 대전 서구 대덕대로182 오라클빌딩, 집 = 도마큰시장 (둘 다 표의 좌표).
-- 실제(보도 기준): 월별 캐시백 규정 (RULES 아래 출처). 기사마다 설명이 조금 달라 '확인 필요'.
+- 캐시백 규칙: 이 파일에는 규칙이 없음. 챗봇 AI가 쓰는 Supabase 표 cashback_rules 를 복사한 cashback_rules.json 을 읽어
+  챗봇 DB 함수 cashback_month 와 같은 순서로 계산함 (앱·챗봇·더미 데이터 숫자가 같게).
 - 실제: 비가맹점 4곳 (nonmerchants.csv). Supabase 가맹점 표에 없는 실제 매장(스타벅스 대전둔산점, 이마트 둔산점,
   롯데시네마 대전센트럴, 롯데백화점 대전점). 주소는 검색으로 확인, 좌표는 같은 건물에 있는 가맹점 좌표를 씀.
 - 실제: 배달 가게 9곳 (merchants.csv 의 group=배달). 도마동 집 근처 실제 가맹점(치킨·피자·족발·중식·분식·버거).
@@ -19,12 +20,13 @@
 - 11월: 25만 원 충전해서 쓰고 재충전을 안 함 (한도 70만 원 중 45만 원을 일반 카드로 씀).
 - 매달 비가맹점(스타벅스·이마트·영화관)은 일반 카드. 캐시백 대상이 아니라 놓친 캐시백도 없음.
 - 12월: 챙겼슈? 사용. 가맹점 결제는 모두 온통대전(동네 생활비 + 데이트 저녁 2번 = 한도 70만 원),
-  일반 카드는 비가맹점에서만 씀 (일반 가맹점 35만 원 x 13% + 착한가격업소 35만 원 x 15% = 98,000원).
+  일반 카드는 비가맹점에서만 씀.
 - 배달: 7~11월은 배달의민족으로 주 2번(한 번 2~3만 원), 일반 카드. 배민은 온통대전 결제가 안 됨.
   12월은 땡겨요(공공배달앱, 온통대전 결제 가능)로 바꿔 온통대전으로 결제, 10만 원 이내, 한도 70만 원 안.
-  땡겨요 결제 캐시백은 7%로 계산 (땡겨요 앱 표기 '대전 최대 7%', 12/10 팀 확인).
-  7~11월 배민 주문의 놓친 캐시백 = 땡겨요+온통대전으로 시켰다면 받았을 7% (그달 한도 안에서).
-- cashback_missed: 일반 카드로 낸 가맹점 결제를 온통대전으로 냈다면 받았을 캐시백 (그달 한도 안에서).
+  배달 앱 주문은 cashback_rules 의 rate_delivery_app(7%, 땡겨요 앱 표기 '대전 최대 7%')을 씀.
+- cashback_received: 온통대전으로 낸 가맹점 결제의 캐시백 (온통대전 결제끼리 그달 한도를 시간순으로 채움).
+- cashback_missed: 일반 카드로 낸 가맹점 결제를 온통대전으로 냈다면 받았을 캐시백
+  (모든 가맹점 결제가 시간순으로 그달 한도를 채운다고 보고 계산. 챗봇 cashback_month 와 같음).
 
 실행: python3 make_hangyeol.py
 """
@@ -38,24 +40,21 @@ OUT = Path(__file__).parent
 LIFE = 700_000                       # 한 달 동네 생활비
 ONTONG = {10: 50_000, 11: 250_000, 12: 700_000}   # 달마다 온통대전으로 쓴 돈
 DEC_GOOD = 350_000                   # 12월 착한가격업소 사용액 (나머지 35만 원은 일반 가맹점·배달)
-DELIVERY_RATE = 0.07                 # 땡겨요에서 온통대전 결제 시 캐시백 (땡겨요 앱에서 확인)
 DEC_DELIVERY_MAX = 100_000           # 12월 땡겨요 배달 상한
 
-# 월별 캐시백 규정 (2026년 대전시 발표 보도 기준, 확인 필요)
-# - 7~8월: 재정 부족으로 캐시백 중단 (세계일보 2026-08-27)
-# - 9월: 온통대전 2.0, 월 한도 30만 원, 15% (추석 특별) (세계일보 2026-08-27, 뉴스엔톡)
-# - 10월: 기본 10%, 착한가격업소 15%. 한도 30만 원, 10/20부터 50만 원 (뉴스프리존, 파이낸셜뉴스 2026-10-19)
-# - 11~12월: 한도 70만 원, 일반 13%, 착한가격업소 15% (파이낸셜뉴스 2026-10-19, 주간한국)
-def rule(t):
-    # 온통대전 앱 공지(ontong/chatbot/캐시백_규정_공식공지.md) 기준. 복지대상자 아님.
-    m, d = t.month, t.day
-    if m in (7, 8): return None
-    if m == 9: return dict(limit=300_000, general=0.15, good=0.15)
-    if m == 10:
-        if d >= 29: return dict(limit=500_000, general=0.15, good=0.15)  # 페스티벌
-        return dict(limit=500_000 if d >= 20 else 300_000, general=0.10, good=0.15)
-    if m == 11 and d <= 15: return dict(limit=700_000, general=0.15, good=0.15)  # 페스티벌
-    return dict(limit=700_000, general=0.13, good=0.15)
+# 캐시백 규칙 = 챗봇 AI 규칙표 (Supabase cashback_rules 복사본). 여기서 요율을 직접 적지 않음.
+RULES = json.loads((OUT / "cashback_rules.json").read_text(encoding="utf-8"))["rules"]
+def rule_at(t):
+    """챗봇 cashback_rule_at 과 같음: 결제한 날(KST)이 기간 안에 드는 규칙, 겹치면 늦게 시작한 규칙."""
+    d = t.date().isoformat()
+    hit = [r for r in RULES if r["valid_from"] <= d <= r["valid_to"]]
+    return max(hit, key=lambda r: r["valid_from"]) if hit else None
+def rate_percent(t, good, delivery):
+    """챗봇 cashback_rate_percent 와 같음 (일반 시민 기준)."""
+    r = rule_at(t)
+    if r is None: return 0
+    if delivery: return r["rate_delivery_app"]
+    return max(r["rate_citizen"], r["rate_good_price"] if good else 0)
 
 M = {r["merchant_id"]: r for r in csv.DictReader(open(OUT / "merchants.csv", encoding="utf-8-sig"))}
 for r in M.values():
@@ -250,26 +249,36 @@ for m in range(7, 13):
         dv = dv2
     rows += [(t, mid, a, "온통대전" if m == 12 else "신용카드") for t, mid, a in dv]
     rows += [(t, mid, a, "신용카드") for t, mid, a in nonmerchant_plan(2026, m)]
-    used = 0
-    # 한도는 온통대전 결제가 먼저 차지하고, 남은 한도 안에서 카드 결제의 '놓친 캐시백'을 계산
-    for t, mid, a, pay in sorted(rows, key=lambda x: (x[3] != "온통대전", x[0])):
-        r = M[mid]; rl = rule(t); n += 1
-        rate = 0 if rl is None else (rl["good"] if r["is_good_price"] else rl["general"])
-        got = missed = 0
-        if not r["onton"]: rate = 0
-        if rl and r["group"] == "배달": rate = DELIVERY_RATE
-        if rl and r["onton"]:
-            room = max(0, rl["limit"] - used)
-            base = min(a, room)
-            if pay == "온통대전": got = round(base * rate)
-            else: missed = round(base * rate)
-            used += base
+    for t, mid, a, pay in sorted(rows, key=lambda x: x[0]):
+        r = M[mid]; n += 1
         out.append(dict(tx_id=f"H{n:04d}", approved_at=t.strftime("%Y-%m-%d %H:%M"), stage=STAGE[m],
             merchant_id=mid if r["onton"] else "", store_ref="" if r["onton"] else mid, is_onton_merchant=r["onton"],
             order_app=("땡겨요" if m == 12 else "배달의민족") if r["group"] == "배달" else "",
             merchant_name=r["merchant_name"], group=r["group"], sub_type=r["sub_type"], area=r["area"],
-            amount=a, pay_method=pay, is_good_price=r["is_good_price"], cashback_rate=rate,
-            cashback_received=got, cashback_missed=missed))
+            amount=a, pay_method=pay, is_good_price=r["is_good_price"], cashback_rate=0,
+            cashback_received=0, cashback_missed=0, _t=t))
+
+# 캐시백: 챗봇 cashback_month 와 같은 순서 (달마다 가맹점 결제를 시간순, 같은 시각이면 금액 작은 순)
+for ym in sorted({r["approved_at"][:7] for r in out}):
+    used_all = used_on = 0; possible = earned = 0
+    for r in sorted((r for r in out if r["approved_at"][:7] == ym and r["is_onton_merchant"]), key=lambda r: (r["_t"], r["amount"])):
+        rl = rule_at(r["_t"]); lim = rl["monthly_limit_krw"] if rl else 0
+        rate = rate_percent(r["_t"], r["is_good_price"], bool(r["order_app"]))
+        r["cashback_rate"] = rate / 100 if rate else 0
+        room_all = max(0, min(r["amount"], lim - used_all)); used_all += room_all
+        if r["pay_method"] == "온통대전":
+            room_on = max(0, min(r["amount"], lim - used_on)); used_on += room_on
+            r["cashback_received"] = room_on * rate // 100
+        else:
+            r["cashback_missed"] = room_all * rate // 100
+        possible += room_all * rate // 100; earned += r["cashback_received"]
+    # 챗봇: 놓친 캐시백 = (전부 온통대전이었다면 받았을 금액) - (실제로 받은 금액).
+    # 온통대전 결제가 한도를 더 많이 쓴 달은 그만큼 가장 늦은 카드 결제부터 놓친 금액에서 뺌.
+    extra = sum(r["cashback_missed"] for r in out if r["approved_at"][:7] == ym) - max(0, possible - earned)
+    for r in sorted((r for r in out if r["approved_at"][:7] == ym and r["cashback_missed"]), key=lambda r: r["_t"], reverse=True):
+        if extra <= 0: break
+        cut = min(extra, r["cashback_missed"]); r["cashback_missed"] -= cut; extra -= cut
+for r in out: del r["_t"]
 
 out.sort(key=lambda r: r["approved_at"])
 for i, r in enumerate(out, 1): r["tx_id"] = f"H{i:04d}"
@@ -299,14 +308,9 @@ summary = dict(
     person="한결 (가상 인물, 27세, 도마동 자취, 둔산동 오라클빌딩 근무, 여자친구 있음)",
     real_data="가맹점 56곳은 Supabase public.merchants 실제 행 (merchant_id = 표 id). 비가맹점 4곳은 실제 매장 (nonmerchants.csv, store_ref)",
     dec_rule="12월: 가맹점 결제는 모두 온통대전(땡겨요 배달 포함), 일반 카드는 비가맹점에서만",
-    delivery="7~11월 배달의민족(일반 카드), 12월 땡겨요(온통대전, 10만 원 이내). 땡겨요 캐시백 7%로 계산 (땡겨요 앱에서 확인)",
+    delivery="7~11월 배달의민족(일반 카드), 12월 땡겨요(온통대전, 10만 원 이내). 땡겨요 캐시백은 cashback_rules 의 배달 요율 7% (땡겨요 앱 표기 '대전 최대 7%', 12/10 팀 확인)",
     synthetic="결제 날짜·시간·금액은 만든 값",
-    rules={"7~8월": "캐시백 중단", "9월": "한도 30만, 15%",
-           "10월": "한도 30만(20일부터 50만), 일반 10%(29일부터 15%), 착한가격 15%",
-           "11월": "한도 70만, 일반 15%(16일부터 13%), 착한가격 15%",
-           "12월": "한도 70만, 일반 13%, 착한가격 15%",
-           "땡겨요 배달": "7% (땡겨요 앱 표기 '대전 최대 7%', 12/10 팀 확인)",
-           "basis": "온통대전 앱 온통광장 공지사항 (ontong/chatbot/캐시백_규정_공식공지.md)"},
+    rules="챗봇 AI 규칙표(Supabase cashback_rules)를 복사한 cashback_rules.json 으로 계산. 계산 순서도 챗봇 cashback_month 와 같음",
     months={f"2026-{m:02d}": month(f"2026-{m:02d}") for m in range(7, 13)})
 (OUT / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
 for k, v in summary["months"].items(): print(k, {x: v[x] for x in v if x != "by_group"})
