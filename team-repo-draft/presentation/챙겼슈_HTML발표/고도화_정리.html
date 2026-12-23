@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>챙겼슈? 고도화 정리</title>
+<meta name="claude:search" content="온통대전 캐시백 AI 비서 서비스가 1차 발표 이후 무엇이 나아졌는지 정리한 한 장짜리 공유 페이지. 고치기 전과 후를 한 줄씩 비교하고, 시험 결과 막대와 핵심 숫자를 크게 보여 줍니다. 흰 바탕에 주황·청록 강조. 개선 보고서, 릴리스 노트.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0F1E20);--ink:light-dark(#132B2D,#EEF2F2);--ink2:light-dark(#4A5E5F,#B4C2C3);--mute:light-dark(#6B7C7D,#8FA0A1);--line:light-dark(#E3E8E9,#26393B);--panel:light-dark(#F2F4F5,#172A2C);--or:#FE8C12;--orL:light-dark(#FFF1E2,#3A2A17);--teal:light-dark(#006E69,#5CC0B7);--hero:#132B2D}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Pretendard,"Malgun Gothic",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+.w{max-width:1160px;margin:0 auto;padding:0 24px}
+.num{font-variant-numeric:tabular-nums}
+header{background:var(--hero);color:#F4F7F7;padding:56px 0 0}
+header .k{font-size:15px;color:#9FB3B4;font-weight:600}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.12;letter-spacing:-.03em;margin:10px 0 16px;font-weight:800}
+header p.l{font-size:19px;max-width:720px;color:#D3DEDE;margin:0}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:44px;border-top:1px solid #2C4547}
+.fig{padding:24px 20px 30px 0}
+.fig b{display:block;font-size:clamp(34px,5vw,54px);font-weight:800;line-height:1;letter-spacing:-.02em}
+.fig b em{font-style:normal;color:var(--or)}
+.fig span{display:block;font-size:14px;color:#AFC0C1;margin-top:10px}
+section{padding:56px 0 8px}
+h2{font-size:30px;line-height:1.2;letter-spacing:-.02em;margin:0 0 8px;font-weight:800}
+.sub{color:var(--ink2);margin:0 0 26px}
+.ba{border-top:2px solid var(--ink)}
+.row{display:grid;grid-template-columns:150px minmax(0,1fr) 34px minmax(0,1.25fr);align-items:center;gap:14px;padding:20px 0;border-bottom:1px solid var(--line)}
+.row .a{font-weight:800;color:var(--teal);font-size:16px}
+.row .b{color:var(--mute);font-size:17px}
+.row .ar{color:var(--or);font-weight:800;font-size:22px;text-align:center}
+.row .c{font-weight:700;font-size:19px;background:var(--orL);padding:10px 14px;border-radius:10px}
+.new{display:inline-block;font-size:13px;font-weight:700;color:var(--ink2);border:1px solid var(--line);border-radius:6px;padding:1px 8px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.card{background:var(--panel);border-radius:16px;padding:24px 26px}
+.card h3{margin:0 0 10px;font-size:21px;letter-spacing:-.01em}
+.card dl{margin:0;display:grid;grid-template-columns:56px 1fr;row-gap:6px}
+.card dt{font-weight:800;color:var(--teal)}.card dd{margin:0}
+.quote{font-size:22px;font-weight:800;letter-spacing:-.02em;margin:0 0 14px}
+.quote s{color:var(--mute);font-weight:600;text-decoration-thickness:2px}
+.bars{display:grid;gap:14px;max-width:760px}
+.bar{display:grid;grid-template-columns:90px minmax(0,1fr) 90px;align-items:center;gap:14px}
+.bar .t{height:34px;background:var(--panel);border-radius:6px;overflow:hidden}
+.bar .t i{display:block;height:100%}
+.bar b{text-align:right;font-size:20px}
+.big{display:flex;flex-wrap:wrap;gap:40px;margin-bottom:28px}
+.big div b{display:block;font-size:56px;line-height:1;font-weight:800}
+.big div span{color:var(--ink2);font-size:15px}
+.note{background:var(--panel);border-radius:14px;padding:20px 24px;color:var(--ink2);font-size:15px}
+.note b{color:var(--ink)}
+.note ul{margin:8px 0 0;padding-left:20px}
+footer{padding:48px 0 60px;color:var(--mute);font-size:14px}
+a{color:var(--teal);font-weight:700}
+@media(max-width:760px){
+ .figs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .row{grid-template-columns:minmax(0,1fr) 28px minmax(0,1.2fr);row-gap:6px}
+ .row .a{grid-column:1/-1}
+ .cards{grid-template-columns:minmax(0,1fr)}
+}
+</style></head><body>
+
+<header><div class="w">
+ <div class="k">K-뉴딜 아카데미 대전 1기 · 데이터·서비스 트랙 2조 · 온통대전 캐시백 AI 비서</div>
+ <h1>챙겼슈?, 1차 발표 이후<br>이렇게 나아졌습니다</h1>
+ <p class="l">AI 비서가 장소를 알아듣고, 물은 것만 짧게 답하고, 정답 있는 시험으로 매번 확인합니다. 코스 짜기와 답변 속 지도, 사용자 흐름 분석도 더했습니다.</p>
+ <div class="figs">
+  <div class="fig"><b class="num">40<em>/</em>40</b><span>정답 있는 시험 통과<br>문항마다 3번, 모두 맞아야 통과</span></div>
+  <div class="fig"><b class="num">32<em>→</em>10</b><span>군더더기가 섞인 답<br>111개 답 중</span></div>
+  <div class="fig"><b class="num">254m</b><span>“갤러리아 기준” 거리 안내<br>전에는 “알 수 없어요”</span></div>
+  <div class="fig"><b class="num">10<em>개</em></b><span>AI가 고르는 도구<br>데이트 코스 짜기 포함</span></div>
+ </div>
+</div></header>
+
+<main class="w">
+<section>
+ <h2>무엇이 바뀌었나</h2>
+ <p class="sub">고치기 전과 후를 한 줄씩 놓았습니다.</p>
+ <div class="ba">
+  <div class="row"><span class="a">장소 이해</span><span class="b">“거리는 알 수 없어요”</span><span class="ar">→</span><span class="c">“갤러리아 기준 254m”</span></div>
+  <div class="row"><span class="a">답변 품질</span><span class="b">묻지 않은 설명부터 시작</span><span class="ar">→</span><span class="c">물은 것만 2~5줄로 바로 답함</span></div>
+  <div class="row"><span class="a">검증</span><span class="b"><span class="new">새로 만듦</span></span><span class="ar">→</span><span class="c">정답 있는 시험 40문항 × 3회 모두 통과</span></div>
+  <div class="row"><span class="a">새 기능</span><span class="b"><span class="new">새로 추가</span></span><span class="ar">→</span><span class="c">데이트 코스 짜기 · 답변 위 지도와 카드 · 가게 저장</span></div>
+  <div class="row"><span class="a">사용자 분석</span><span class="b">쓰는 모습을 알 수 없음</span><span class="ar">→</span><span class="c">Microsoft Clarity로 화면 흐름 분석 (대화 내용은 가림)</span></div>
+ </div>
+</section>
+
+<section>
+ <h2>직접 써 보며 찾은 문제와 해결</h2>
+ <p class="sub">개발팀이 스스로 써 보며 찾은 문제입니다.</p>
+ <div class="cards">
+  <div class="card">
+   <p class="quote"><s>“거리는 알 수 없어요”</s><br>“갤러리아 기준 254m”</p>
+   <dl><dt>원인</dt><dd>가맹점 명부에는 갤러리아 같은 장소의 위치가 없었습니다.</dd>
+   <dt>해결</dt><dd>카카오 장소 검색으로 위치를 먼저 확인한 뒤 가까운 가맹점을 찾습니다.</dd></dl>
+  </div>
+  <div class="card">
+   <p class="quote"><s>칼국수를 물었는데 딴 설명부터</s><br>첫 문장부터 물은 것에 답함</p>
+   <dl><dt>원인</dt><dd>짧게 답하라는 기준이 약했습니다.</dd>
+   <dt>해결</dt><dd>물은 것만 2~5줄로, 이어질 질문은 최대 3개로 답하게 지침을 고쳤습니다.</dd></dl>
+  </div>
+  <div class="card">
+   <h3>데이트 코스 짜기</h3>
+   <p style="margin:0">“둔산동 데이트 코스 짜줘”처럼 물으면 가맹점 여러 곳을 하나의 코스로 묶어 추천합니다. 시험 문항 3개(코스)를 새로 넣어 함께 확인합니다.</p>
+  </div>
+  <div class="card">
+   <h3>답변 속 지도 · 가게 저장</h3>
+   <p style="margin:0">AI 답변 위에 추천 가게의 지도와 카드가 먼저 보이고, 카드 옆 저장 버튼으로 바로 담을 수 있습니다. 가게 상세에서는 카카오맵 길찾기로 이어집니다.</p>
+  </div>
+ </div>
+</section>
+
+<section>
+ <h2>고칠 때마다 시험으로 확인합니다</h2>
+ <p class="sub">하나를 고치면 다른 곳이 틀리지 않았는지, 정답이 있는 문제로 다시 풉니다.</p>
+ <div class="big">
+  <div><b class="num">40/40</b><span>40문항 × 3회, 세 번 모두 맞아야 통과</span></div>
+  <div><b class="num">54/54</b><span>숫자가 들어간 18문항, 모든 실행에서 숫자 정확</span></div>
+ </div>
+ <p style="font-weight:800;margin:0 0 12px">군더더기가 섞인 답 (37문항 × 3회 = 111개 답)</p>
+ <div class="bars">
+  <div class="bar"><span>고치기 전</span><div class="t"><i style="width:28.8%;background:var(--or)"></i></div><b class="num">32/111</b></div>
+  <div class="bar"><span>고친 뒤</span><div class="t"><i style="width:9%;background:var(--teal)"></i></div><b class="num">10/111</b></div>
+ </div>
+ <p class="sub" style="margin-top:14px;font-size:15px">별도 기록: 코스 문항을 더한 40문항으로 다시 본 결과 14/120.</p>
+</section>
+
+<section>
+ <div class="note">
+  <b>읽을 때 알아 둘 점</b>
+  <ul>
+   <li>시험은 팀이 만든 문제로 스스로 본 것이며, 실제 사용자의 정확도나 만족도가 아닙니다.</li>
+   <li>앱의 결제 내역은 설문을 바탕으로 만든 가상 인물 ‘한결’의 데이터입니다.</li>
+   <li>Clarity는 화면 이동과 클릭 흐름만 보며, AI 대화 내용은 가림 처리했습니다.</li>
+  </ul>
+ </div>
+</section>
+</main>
+
+<footer><div class="w">
+ 앱 바로가기: <a href="https://chaenggyeosyu.vercel.app">chaenggyeosyu.vercel.app</a><br>
+ 근거: 팀 저장소 evals/assistant/README.md (2026-12-22), 2026-12-23 배포 앱 확인
+</div></footer>
+</body></html>
